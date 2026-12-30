@@ -56,6 +56,9 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 		await tree.scene_changed
 		# Keep initial uploads and shader compilation behind the curtain.
 		await RenderingServer.frame_post_draw
+		if entering_world:
+			# Draw the normal view after the flashlight warm-up before fading in.
+			await RenderingServer.frame_post_draw
 		was_paused = false
 	else:
 		push_error("Could not enter " + destination)

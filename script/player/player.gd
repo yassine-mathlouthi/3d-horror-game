@@ -41,6 +41,10 @@ func _ready() -> void:
 	camera.near = 0.05
 	camera.cull_mask &= ~FIRST_PERSON_HIDDEN_LAYER
 	_set_flashlight_visible(FLASH_BY_DEFAULT)
+	# Compile the lit material variants while the loading screen is opaque.
+	if Transition.visible and not FLASH_BY_DEFAULT:
+		flashlight.show()
+		RenderingServer.frame_post_draw.connect(flashlight.hide, CONNECT_ONE_SHOT)
 	_hide_from_first_person_camera(visuals)
 	key_text.hide()
 	fps_refresh.timeout.connect(_refresh_fps)
