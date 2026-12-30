@@ -43,6 +43,13 @@ func _ready() -> void:
 
 func _play() -> void:
 	if title_screen:
+		set_process_input(false)
+		for button in main_buttons:
+			button.disabled = true
+		var fade := create_tween().set_parallel()
+		fade.tween_property(music, "volume_db", -60.0, 0.38)
+		fade.tween_property(panel, "modulate:a", 0.0, 0.38)
+		await fade.finished
 		get_tree().change_scene_to_file("res://scenes/world.tscn")
 	else:
 		_resume()
@@ -94,6 +101,7 @@ func _open(next: Page) -> void:
 
 
 func _back() -> void:
+	$Back.play()
 	confirm.hide()
 	back.hide()
 	for button in main_buttons:
@@ -135,9 +143,17 @@ func _button(caption: String, y: float, action: Callable) -> Button:
 		button.add_theme_stylebox_override(state, idle)
 	button.add_theme_stylebox_override("focus", active)
 	button.mouse_entered.connect(button.grab_focus)
+	button.focus_entered.connect(_focus_sound)
+	if action != _back:
+		button.pressed.connect($Select.play)
 	button.pressed.connect(action)
 	panel.add_child(button)
 	return button
+
+
+func _focus_sound() -> void:
+	if not $Select.playing and not $Back.playing:
+		$Focus.play()
 
 
 func _input(event: InputEvent) -> void:
@@ -146,12 +162,15 @@ func _input(event: InputEvent) -> void:
 	if visible and back.visible:
 		_back()
 	elif title_screen:
+		$Select.play()
 		_open(Page.QUIT)
 	elif visible:
+		$Back.play()
 		_resume()
 	elif player.controls_enabled and not get_tree().paused:
 		previous_mouse_mode = Input.mouse_mode
 		get_tree().paused = true
+		$Select.play()
 		music.play()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		show()

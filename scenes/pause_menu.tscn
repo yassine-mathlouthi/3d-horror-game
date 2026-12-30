@@ -4,6 +4,9 @@
 [ext_resource type="Shader" path="res://assets/ui/pause/feed.gdshader" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause/stalker.webp" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/menu/hollow.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/focus.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/select.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/back.ogg" id="7"]
 
 [sub_resource type="ShaderMaterial" id="Feed"]
 shader = ExtResource("2")
@@ -30,3 +33,16 @@ mouse_filter = 2
 stream = ExtResource("4")
 bus = &"Music"
 volume_db = -8.0
+
+[node name="Focus" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+bus = &"Effects"
+volume_db = -5.0
+
+[node name="Select" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+bus = &"Effects"
+
+[node name="Back" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+bus = &"Effects"
