@@ -61,7 +61,6 @@ func _input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
-	_handle_interaction()
 
 	is_running = Input.is_action_pressed("run")
 	var speed := RUN_SPEED if is_running else WALKING_SPEED
@@ -125,6 +124,8 @@ func start_jumpscare(enemy: Node3D) -> void:
 
 	if jumpscare_audio.stream != null:
 		jumpscare_audio.play()
+		var duration := jumpscare_animation_player.get_animation(&"jumpscare_camera").length
+		create_tween().tween_property(jumpscare_audio, "volume_db", -60.0, 0.2).set_delay(duration - 0.2)
 
 	jumpscare_animation_player.play(&"jumpscare_camera")
 	await jumpscare_animation_player.animation_finished
