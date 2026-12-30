@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal jumpscare_started
+
 const JUMP_VELOCITY := 4.5
 const RUN_SPEED := 3.2
 const WALKING_SPEED := 1.8
@@ -17,6 +19,7 @@ const FALL_LIMIT := -6.0 # Below the basement.
 @onready var jumpscare_audio: AudioStreamPlayer = $JumpscareAudio
 
 var controls_enabled := true
+var inventory_open := false
 var jumpscare_active := false
 
 
@@ -67,7 +70,7 @@ func _refresh_fps() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not controls_enabled:
+	if not controls_enabled or inventory_open:
 		return
 	if event is InputEventMouseMotion:
 		var look_delta: Vector2 = event.relative * sensitivity
@@ -90,10 +93,17 @@ func _physics_process(delta: float) -> void:
 	if not controls_enabled:
 		velocity = Vector3.ZERO
 		return
-	_handle_interaction()
-	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+
+	if inventory_open:
+		key_text.hide()
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_play_animation("idle")
+		move_and_slide()
+		return
+	_handle_interaction()
 
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
@@ -124,6 +134,7 @@ func start_jumpscare(enemy: Node3D) -> void:
 
 	jumpscare_active = true
 	controls_enabled = false
+	jumpscare_started.emit()
 	velocity = Vector3.ZERO
 	key_text.hide()
 

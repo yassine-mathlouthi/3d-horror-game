@@ -165,7 +165,7 @@ func _input(event: InputEvent) -> void:
 	elif visible:
 		$Back.play()
 		_resume()
-	elif player.controls_enabled and not get_tree().paused:
+	elif player.controls_enabled and not player.inventory_open and not get_tree().paused:
 		previous_mouse_mode = Input.mouse_mode
 		get_tree().paused = true
 		$Select.play()

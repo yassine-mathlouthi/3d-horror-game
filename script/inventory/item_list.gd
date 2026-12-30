@@ -4,19 +4,32 @@ const SLOT_COUNT := 12
 const SLOT_SIZE := Vector2(112, 92)
 
 @onready var grid: GridContainer = $Root/InventoryPanel/Margin/VBox/Grid
+@onready var player = $"../../Player"
 
 
 func _ready() -> void:
 	hide()
+	player.jumpscare_started.connect(_close)
 	Inventory.changed.connect(update_inventory)
 	update_inventory()
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("Inventory"):
-		visible = !visible
-		if visible:
-			update_inventory()
+	if not player.controls_enabled or Transition.visible:
+		return
+	if visible and (event.is_action_pressed("menu") or event.is_action_pressed("Inventory")):
+		_close()
+	elif event.is_action_pressed("Inventory"):
+		player.inventory_open = true
+		show()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _close() -> void:
+	player.inventory_open = false
+	hide()
 
 
 func update_inventory() -> void:
