@@ -25,7 +25,8 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 	var original_volume := music.volume_db if music else 0.0
 	# Only read resources on the worker. Scene creation stays on the main thread.
 	var read_scene := ResourceLoader.load.bind(destination, "PackedScene")
-	var threaded := worker.start(read_scene) == OK
+	# The Web preset is single-threaded; draw the blackout before loading there.
+	var threaded := not OS.has_feature("web") and worker.start(read_scene) == OK
 
 	black.modulate.a = 0.0
 	loading.visible = entering_world
