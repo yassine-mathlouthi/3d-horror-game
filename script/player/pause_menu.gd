@@ -8,7 +8,9 @@ const MUTED := Color("a2a8a7")
 @onready var feed: ColorRect = $Feed
 @onready var panel: Control = $Feed/Panel
 @onready var player = $"../Player"
-var resume: Button
+var main_buttons: Array[Button]
+var back: Button
+var controls_open := false
 var previous_mouse_mode: Input.MouseMode
 
 
@@ -16,7 +18,12 @@ func _ready() -> void:
 	panel.draw.connect(_draw_panel)
 	feed.resized.connect(_layout)
 	_layout()
-	resume = _button("RESUME", 170, _resume)
+	main_buttons = [
+		_button("RESUME", 170, _resume),
+		_button("CONTROLS", 226, _show_controls),
+	]
+	back = _button("BACK", 338, _back)
+	back.hide()
 
 
 func _layout() -> void:
@@ -30,12 +37,38 @@ func _draw_panel() -> void:
 	for x in [0, 7]:
 		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
 	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
-	panel.draw_string(DISPLAY, Vector2(-3, 122), "PAUSED", 0, -1, 120, PAPER)
+	var title := "CONTROLS" if controls_open else "PAUSED"
+	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 94 if controls_open else 120, PAPER)
 	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
 	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
 	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
 	panel.draw_string(font, Vector2(9, 427), "ESC", 0, -1, 12, PAPER)
-	panel.draw_string(font, Vector2(53, 427), "Return to game", 0, -1, 13, MUTED)
+	panel.draw_string(font, Vector2(53, 427), "Back" if back.visible else "Return to game", 0, -1, 13, MUTED)
+	if controls_open:
+		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "Tab"]
+		var actions := ["Move", "Look", "Run", "Jump", "Interact", "Flashlight", "Inventory"]
+		for i in keys.size():
+			var y := 174 + i * 24
+			panel.draw_string(font, Vector2(0, y), keys[i], 0, -1, 15, PAPER)
+			panel.draw_string(font, Vector2(112, y), actions[i], 0, -1, 15, MUTED)
+
+
+func _show_controls() -> void:
+	controls_open = true
+	for button in main_buttons:
+		button.hide()
+	back.show()
+	back.grab_focus()
+	panel.queue_redraw()
+
+
+func _back() -> void:
+	controls_open = false
+	back.hide()
+	for button in main_buttons:
+		button.show()
+	main_buttons[1].grab_focus()
+	panel.queue_redraw()
 
 
 func _button(caption: String, y: float, action: Callable) -> Button:
@@ -68,14 +101,16 @@ func _button(caption: String, y: float, action: Callable) -> Button:
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("menu"):
 		return
-	if visible:
+	if visible and back.visible:
+		_back()
+	elif visible:
 		_resume()
 	elif player.controls_enabled and not get_tree().paused:
 		previous_mouse_mode = Input.mouse_mode
 		get_tree().paused = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		show()
-		resume.grab_focus()
+		main_buttons[0].grab_focus()
 	else:
 		return
 	get_viewport().set_input_as_handled()
