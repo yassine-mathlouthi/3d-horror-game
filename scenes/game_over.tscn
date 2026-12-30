@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/menu_frame.tscn" id="frame"]
+[ext_resource type="Script" path="res://script/game_over.gd" id="screen"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/last_signal.ogg" id="score"]
+
+[node name="GameOver" instance=ExtResource("frame")]
+script = ExtResource("screen")
+
+[node name="Music" parent="." index="1"]
+stream = ExtResource("score")
