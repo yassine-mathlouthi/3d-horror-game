@@ -17,7 +17,8 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if not player.controls_enabled or Transition.visible:
 		return
-	if visible and (event.is_action_pressed("menu") or event.is_action_pressed("Inventory")):
+	var tapped: bool = event is InputEventScreenTouch and event.pressed
+	if visible and (tapped or event.is_action_pressed("menu") or event.is_action_pressed("Inventory")):
 		_close()
 	elif event.is_action_pressed("Inventory"):
 		player.inventory_open = true

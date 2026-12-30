@@ -1,16 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://ca3fpngi8vwlk"]
+[gd_scene format=3 uid="uid://ca3fpngi8vwlk"]
 
-[ext_resource type="PackedScene" uid="uid://dmr0fcamx7t56" path="res://addons/virtual_joystick/virtual_joystick_scene.tscn" id="1_j3kvq"]
+[ext_resource type="Script" path="res://script/player/touch_controls.gd" id="controls"]
 
-[node name="TouchControllers" type="CanvasLayer"]
-
-[node name="Virtual Joystick" parent="." instance=ExtResource("1_j3kvq")]
-offset_top = -150.0
-offset_bottom = 150.0
-scale = Vector2(0.5, 0.5)
-pressed_color = Color(0.7472141, 0.7045988, 0.9666229, 1)
-visibility_mode = 0
-action_left = "left"
-action_right = "right"
-action_up = "forward"
-action_down = "back"
+[node name="TouchControllers" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("controls")
