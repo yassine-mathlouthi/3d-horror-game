@@ -25,6 +25,7 @@ var jumpscare_active := false
 @onready var camera: Camera3D = $camera_mount/Camera3D
 @onready var key_text: Label = $CanvasLayer/BoxContainer/KeyText
 @onready var fps_label: Label = $CanvasLayer/FpsLabel
+@onready var fps_refresh: Timer = $CanvasLayer/FpsLabel/Refresh
 @onready var animation_player: AnimationPlayer = $visuals/mixamo_base/AnimationPlayer
 @onready var visuals: Node3D = $visuals
 
@@ -42,7 +43,21 @@ func _ready() -> void:
 	_set_flashlight_visible(FLASH_BY_DEFAULT)
 	_hide_from_first_person_camera(visuals)
 	key_text.hide()
+	fps_refresh.timeout.connect(_refresh_fps)
+	set_fps_visible(true)
 
+
+func set_fps_visible(enabled: bool) -> void:
+	fps_label.visible = enabled
+	if enabled:
+		_refresh_fps()
+		fps_refresh.start()
+	else:
+		fps_refresh.stop()
+
+
+func _refresh_fps() -> void:
+	fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
 func _input(event: InputEvent) -> void:
@@ -56,8 +71,6 @@ func _input(event: InputEvent) -> void:
 		camera_mount.rotation.x = look_pitch
 
 func _physics_process(delta: float) -> void:
-	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
-
 	is_running = Input.is_action_pressed("run")
 	var speed := RUN_SPEED if is_running else WALKING_SPEED
 	

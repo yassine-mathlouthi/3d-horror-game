@@ -3,6 +3,11 @@
 [ext_resource type="Script" uid="uid://dshnwkdv0qio1" path="res://script/player/player.gd" id="1_3vyb7"]
 [ext_resource type="AudioStream" uid="uid://c7uv6hwspsb1q" path="res://assets/audio/jumpscare.mp3" id="2_g2els"]
 
+[sub_resource type="StyleBoxFlat" id="FpsBadge"]
+bg_color = Color(0.018, 0.022, 0.027, 0.72)
+border_width_left = 2
+border_color = Color(1, 0.28, 0.23, 0.85)
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g2els"]
 radius = 0.2368164
 height = 1.6089478
@@ -4053,13 +4058,17 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 unique_name_in_owner = true
 offset_left = 12.0
 offset_top = 10.0
-offset_right = 130.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(0.82, 1, 0.64, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-text = "FPS: --"
+offset_right = 78.0
+offset_bottom = 32.0
+theme_override_colors/font_color = Color(0.92, 0.91, 0.87, 0.95)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("FpsBadge")
+text = "-- FPS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Refresh" type="Timer" parent="CanvasLayer/FpsLabel"]
+wait_time = 1.0
 
 [node name="BoxContainer" type="BoxContainer" parent="CanvasLayer" unique_id=1812207455]
 anchors_preset = 8
