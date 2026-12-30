@@ -3,6 +3,12 @@ extends CanvasLayer
 const WORLD := "res://scenes/world.tscn"
 @onready var black: ColorRect = $Black
 @onready var loading: Label = $Black/Loading
+var worker := Thread.new()
+
+
+func _exit_tree() -> void:
+	if worker.is_started():
+		worker.wait_to_finish()
 
 
 func _input(_event: InputEvent) -> void:
@@ -17,9 +23,9 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 	var was_paused := tree.paused
 	var entering_world := destination == WORLD
 	var original_volume := music.volume_db if music else 0.0
-	if ResourceLoader.load_threaded_request(destination, "PackedScene") != OK:
-		push_error("Could not request " + destination)
-		return
+	# Only read resources on the worker. Scene creation stays on the main thread.
+	var read_scene := ResourceLoader.load.bind(destination, "PackedScene")
+	var threaded := worker.start(read_scene) == OK
 
 	black.modulate.a = 0.0
 	loading.visible = entering_world
@@ -39,9 +45,10 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 
 	# Present the black frame even when restarting an already cached scene.
 	await RenderingServer.frame_post_draw
-	while ResourceLoader.load_threaded_get_status(destination) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	while threaded and worker.is_alive():
 		await tree.process_frame
-	var scene := ResourceLoader.load_threaded_get(destination) as PackedScene
+	# On platforms without threads, load synchronously behind the black frame.
+	var scene := (worker.wait_to_finish() if threaded else read_scene.call()) as PackedScene
 	tree.paused = true
 	if scene and tree.change_scene_to_packed(scene) == OK:
 		if entering_world or destination == ProjectSettings.get_setting("application/run/main_scene"):
