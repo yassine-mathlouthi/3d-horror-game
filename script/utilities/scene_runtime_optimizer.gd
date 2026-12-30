@@ -9,10 +9,14 @@ extends Node3D
 
 var _practical_lights_enabled := 0
 var _shadow_casters_enabled := 0
+var _regular_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
+var _lamp_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 
 
 func _ready() -> void:
 	_optimize_scene(self)
+	_regular_materials.clear()
+	_lamp_materials.clear()
 
 
 func _optimize_scene(node: Node) -> void:
@@ -41,15 +45,22 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 		return
 
 	for surface_index in mesh_instance.mesh.get_surface_count():
-		var material := mesh_instance.get_active_material(surface_index)
-		if not material is StandardMaterial3D:
+		var material := mesh_instance.get_active_material(surface_index) as StandardMaterial3D
+		if material == null:
+			continue
+
+		# A shared source can appear on both a lamp and ordinary geometry.
+		var is_lamp_surface := _is_lamp_surface(mesh_instance, material)
+		var cache := _lamp_materials if is_lamp_surface else _regular_materials
+		if cache.has(material):
+			mesh_instance.set_surface_override_material(surface_index, cache[material])
 			continue
 
 		var fixed_material := material.duplicate() as StandardMaterial3D
+		cache[material] = fixed_material
 		fixed_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fixed_material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 		fixed_material.vertex_color_use_as_albedo = false
-		var is_lamp_surface := _is_lamp_surface(mesh_instance, fixed_material)
 		fixed_material.emission_enabled = is_lamp_surface
 		if is_lamp_surface:
 			fixed_material.emission = Color(1.0, 0.62, 0.24)
