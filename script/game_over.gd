@@ -1,7 +1,6 @@
 extends "res://script/menu_frame.gd"
 
 const PORTRAIT := preload("res://assets/ui/pause/lost.webp")
-const WORLD := "res://scenes/world.tscn"
 
 
 func _ready() -> void:
@@ -9,16 +8,20 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	feed.draw.connect(_draw_portrait)
 	panel.draw.connect(_draw_result)
-	var restart := _button("RESTART", 246, _leave.bind(WORLD))
+	var restart := _button("RESTART", 246, _leave.bind(Transition.WORLD))
 	var home := _button("MAIN MENU", 328, _leave.bind(ProjectSettings.get_setting("application/run/main_scene")))
 	for button in [restart, home]:
 		button.size = Vector2(348, 76)
 		button.add_theme_font_size_override("font_size", 36)
 	show()
 	restart.grab_focus()
+	var target_volume := music.volume_db
+	music.volume_db = -40.0
 	music.play()
 	panel.modulate.a = 0.0
-	create_tween().tween_property(panel, "modulate:a", 1.0, 0.32)
+	var reveal := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	reveal.tween_property(panel, "modulate:a", 1.0, 0.38).set_delay(0.16)
+	reveal.tween_property(music, "volume_db", target_volume, 0.4)
 
 
 func _layout() -> void:
@@ -47,11 +50,4 @@ func _draw_result() -> void:
 
 
 func _leave(destination: String) -> void:
-	for button in panel.get_children():
-		button.disabled = true
-	var fade := create_tween().set_parallel()
-	fade.tween_property(music, "volume_db", -60.0, 0.22)
-	fade.tween_property(feed, "modulate:a", 0.0, 0.22)
-	await fade.finished
-	Inventory.items.clear()
-	get_tree().change_scene_to_file(destination)
+	Transition.change(destination, music)

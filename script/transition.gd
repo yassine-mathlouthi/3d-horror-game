@@ -44,7 +44,7 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 	var scene := ResourceLoader.load_threaded_get(destination) as PackedScene
 	tree.paused = true
 	if scene and tree.change_scene_to_packed(scene) == OK:
-		if entering_world:
+		if entering_world or destination == ProjectSettings.get_setting("application/run/main_scene"):
 			Inventory.items.clear()
 		await tree.scene_changed
 		# Keep initial uploads and shader compilation behind the curtain.

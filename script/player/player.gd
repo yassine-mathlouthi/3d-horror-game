@@ -126,7 +126,7 @@ func start_jumpscare(enemy: Node3D) -> void:
 	jumpscare_animation_player.play(&"jumpscare_camera")
 	await jumpscare_animation_player.animation_finished
 
-	get_tree().change_scene_to_file("res://scenes/game_over.tscn")
+	Transition.change("res://scenes/game_over.tscn")
 
 
 func _handle_interaction() -> void:
