@@ -4,6 +4,7 @@ const SLOT_COUNT := 12
 const SLOT_SIZE := Vector2(112, 92)
 
 @onready var grid: GridContainer = $Root/InventoryPanel/Margin/VBox/Grid
+@onready var panel: PanelContainer = $Root/InventoryPanel
 @onready var player = $"../../Player"
 
 
@@ -11,7 +12,16 @@ func _ready() -> void:
 	hide()
 	player.jumpscare_started.connect(_close)
 	Inventory.changed.connect(update_inventory)
+	$Root.resized.connect(_fit_panel)
+	panel.resized.connect(_fit_panel)
 	update_inventory()
+	_fit_panel()
+
+
+func _fit_panel() -> void:
+	var bounds: Vector2 = $Root.size * 0.9
+	panel.pivot_offset = panel.size * 0.5
+	panel.scale = Vector2.ONE * minf(1.0, minf(bounds.x / panel.size.x, bounds.y / panel.size.y))
 
 
 func _input(event: InputEvent) -> void:
