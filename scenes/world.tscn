@@ -52,7 +52,8 @@ light_color = Color(0.46, 0.56, 0.78, 1)
 light_energy = 0.62
 light_bake_mode = 1
 shadow_enabled = true
-directional_shadow_max_distance = 55.0
+directional_shadow_mode = 1
+directional_shadow_max_distance = 36.0
 
 [node name="Player" parent="." unique_id=1287160351 instance=ExtResource("5_71j4m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.730128, 2.5242803, -13.752009)
