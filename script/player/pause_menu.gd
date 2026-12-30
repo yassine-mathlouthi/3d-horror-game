@@ -1,0 +1,87 @@
+extends CanvasLayer
+
+const DISPLAY := preload("res://assets/ui/pause/BebasNeue-Regular.ttf")
+const PAPER := Color("eeeae1")
+const SIGNAL := Color("ff493b")
+const MUTED := Color("a2a8a7")
+
+@onready var feed: ColorRect = $Feed
+@onready var panel: Control = $Feed/Panel
+@onready var player = $"../Player"
+var resume: Button
+var previous_mouse_mode: Input.MouseMode
+
+
+func _ready() -> void:
+	panel.draw.connect(_draw_panel)
+	feed.resized.connect(_layout)
+	_layout()
+	resume = _button("RESUME", 170, _resume)
+
+
+func _layout() -> void:
+	var factor := minf(feed.size.y / 648.0, feed.size.x / 520.0)
+	panel.scale = Vector2.ONE * factor
+	panel.position = Vector2(feed.size.x * 0.105, feed.size.y * 0.5 - 218 * factor)
+
+
+func _draw_panel() -> void:
+	var font := ThemeDB.fallback_font
+	for x in [0, 7]:
+		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
+	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
+	panel.draw_string(DISPLAY, Vector2(-3, 122), "PAUSED", 0, -1, 120, PAPER)
+	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
+	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
+	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
+	panel.draw_string(font, Vector2(9, 427), "ESC", 0, -1, 12, PAPER)
+	panel.draw_string(font, Vector2(53, 427), "Return to game", 0, -1, 13, MUTED)
+
+
+func _button(caption: String, y: float, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.position.y = y
+	button.size = Vector2(304, 52)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font", DISPLAY)
+	button.add_theme_font_size_override("font_size", 29)
+	button.add_theme_color_override("font_color", MUTED)
+	button.add_theme_color_override("font_focus_color", PAPER)
+	var idle := StyleBoxEmpty.new()
+	idle.content_margin_left = 18
+	var active := StyleBoxFlat.new()
+	active.bg_color = Color("a830242e")
+	active.border_color = SIGNAL
+	active.border_width_left = 4
+	active.content_margin_left = 18
+	for state in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, idle)
+	button.add_theme_stylebox_override("focus", active)
+	button.mouse_entered.connect(button.grab_focus)
+	button.pressed.connect(action)
+	panel.add_child(button)
+	return button
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("menu"):
+		return
+	if visible:
+		_resume()
+	elif player.controls_enabled and not get_tree().paused:
+		previous_mouse_mode = Input.mouse_mode
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		show()
+		resume.grab_focus()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _resume() -> void:
+	hide()
+	Input.mouse_mode = previous_mouse_mode
+	get_tree().paused = false

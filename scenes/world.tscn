@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c3hcwrq4gs03t" path="res://scenes/item_list.tscn" id="7_4mrxx"]
 [ext_resource type="PackedScene" uid="uid://bvrfbfh5lh5qv" path="res://scenes/enemy.tscn" id="7_7r4gi"]
 [ext_resource type="PackedScene" uid="uid://cda61aij20use" path="res://scenes/abandoned_house.scn" id="7_i7141"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_71j4m"]
 panorama = ExtResource("1_71j4m")
@@ -56,6 +57,8 @@ directional_shadow_max_distance = 55.0
 [node name="Player" parent="." unique_id=1287160351 instance=ExtResource("5_71j4m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.730128, 2.5242803, -13.752009)
 collision_mask = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 
 [node name="Items" type="Node3D" parent="." unique_id=67392854]
 
