@@ -7,6 +7,7 @@ const MUTED := Color("a2a8a7")
 
 @onready var feed: ColorRect = $Feed
 @onready var panel: Control = $Feed/Panel
+@onready var music: AudioStreamPlayer = $Music
 @onready var player = get_node_or_null("../Player")
 @onready var title_screen := player == null
 var main_buttons: Array[Button]
@@ -35,6 +36,7 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		main_buttons[Page.RESTART].hide()
 		main_buttons[Page.QUIT].position.y = 282
+		music.play()
 		show()
 		main_buttons[0].grab_focus()
 
@@ -150,6 +152,7 @@ func _input(event: InputEvent) -> void:
 	elif player.controls_enabled and not get_tree().paused:
 		previous_mouse_mode = Input.mouse_mode
 		get_tree().paused = true
+		music.play()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		show()
 		main_buttons[0].grab_focus()
@@ -159,6 +162,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _resume() -> void:
+	music.stop()
 	hide()
 	Input.mouse_mode = previous_mouse_mode
 	get_tree().paused = false

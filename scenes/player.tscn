@@ -4135,5 +4135,6 @@ text = "RESTART"
 libraries/ = SubResource("AnimationLibrary_qlg0r")
 
 [node name="JumpscareAudio" type="AudioStreamPlayer" parent="." unique_id=147971498]
+bus = &"Effects"
 stream = ExtResource("2_g2els")
 volume_db = -6.0

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://script/player/pause_menu.gd" id="1"]
 [ext_resource type="Shader" path="res://assets/ui/pause/feed.gdshader" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause/stalker.webp" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/hollow.ogg" id="4"]
 
 [sub_resource type="ShaderMaterial" id="Feed"]
 shader = ExtResource("2")
@@ -24,3 +25,8 @@ grow_vertical = 2
 
 [node name="Panel" type="Control" parent="Feed"]
 mouse_filter = 2
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+bus = &"Music"
+volume_db = -8.0
