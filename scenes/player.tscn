@@ -4079,58 +4079,6 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Press \"E\" to interact with this item"
 
-[node name="GameOverMenu" type="Control" parent="CanvasLayer" unique_id=1035264386]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Background" type="ColorRect" parent="CanvasLayer/GameOverMenu" unique_id=2042336489]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.48235294)
-
-[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/GameOverMenu" unique_id=1271793627]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/GameOverMenu/CenterContainer" unique_id=1844636405]
-custom_minimum_size = Vector2(380, 220)
-layout_mode = 2
-
-[node name="MenuContent" type="VBoxContainer" parent="CanvasLayer/GameOverMenu/CenterContainer/MenuPanel" unique_id=2034977344]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="CaughtLabel" type="Label" parent="CanvasLayer/GameOverMenu/CenterContainer/MenuPanel/MenuContent" unique_id=41648599]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-theme_override_colors/font_color = Color(0.8399132, 0, 0.118589915, 1)
-theme_override_colors/font_shadow_color = Color(0.4331366, 0.07455278, 4.813075e-08, 0)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-text = " YOU WERE CAUGHT"
-
-[node name="RestartButton" type="Button" parent="CanvasLayer/GameOverMenu/CenterContainer/MenuPanel/MenuContent" unique_id=622877862]
-custom_minimum_size = Vector2(220, 56)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 24
-text = "RESTART"
-
 [node name="JumpscareAnimationPlayer" type="AnimationPlayer" parent="." unique_id=1008728833]
 libraries/ = SubResource("AnimationLibrary_qlg0r")
 

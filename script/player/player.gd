@@ -13,8 +13,6 @@ const INTERACTION_DISTANCE := 3.0
 
 @onready var jumpscare_animation_player: AnimationPlayer = $JumpscareAnimationPlayer
 @onready var jumpscare_audio: AudioStreamPlayer = $JumpscareAudio
-@onready var game_over_menu: Control = $CanvasLayer/GameOverMenu
-@onready var restart_button: Button = $CanvasLayer/GameOverMenu/CenterContainer/MenuPanel/MenuContent/RestartButton
 
 var controls_enabled := true
 var jumpscare_active := false
@@ -44,8 +42,6 @@ func _ready() -> void:
 	_set_flashlight_visible(FLASH_BY_DEFAULT)
 	_hide_from_first_person_camera(visuals)
 	key_text.hide()
-	game_over_menu.hide()
-	restart_button.pressed.connect(_on_restart_button_pressed)
 
 
 
@@ -130,8 +126,7 @@ func start_jumpscare(enemy: Node3D) -> void:
 	jumpscare_animation_player.play(&"jumpscare_camera")
 	await jumpscare_animation_player.animation_finished
 
-	game_over_menu.show()
-	restart_button.grab_focus()
+	get_tree().change_scene_to_file("res://scenes/game_over.tscn")
 
 
 func _handle_interaction() -> void:
@@ -194,6 +189,3 @@ func _hide_from_first_person_camera(node: Node) -> void:
 
 func _set_flashlight_visible(visible: bool) -> void:
 	flashlight.visible = visible
-
-func _on_restart_button_pressed() -> void:
-	get_tree().reload_current_scene()
