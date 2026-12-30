@@ -4,10 +4,11 @@ extends "res://script/menu_frame.gd"
 var main_buttons: Array[Button]
 var back: Button
 var confirm: Button
-enum Page { MAIN, CONTROLS, AUDIO, RESTART, QUIT }
-const AUDIO_FILE := "user://menu_audio.cfg"
+enum Page { MAIN, CONTROLS, SETTINGS, RESTART, QUIT }
+const SETTINGS_FILE := "user://menu_audio.cfg"
 var settings := ConfigFile.new()
-var audio_buttons: Array[Button]
+var settings_buttons: Array[Button]
+var fps_button: Button
 var page := Page.MAIN
 var previous_mouse_mode: Input.MouseMode
 
@@ -18,7 +19,7 @@ func _ready() -> void:
 	main_buttons = [
 		_button("START GAME" if title_screen else "RESUME", 170, _play),
 		_button("CONTROLS", 226, _open.bind(Page.CONTROLS)),
-		_button("AUDIO", 282, _open.bind(Page.AUDIO)),
+		_button("SETTINGS", 282, _open.bind(Page.SETTINGS)),
 		_button("RESTART", 338, _open.bind(Page.RESTART)),
 		_button("QUIT GAME", 394, _open.bind(Page.QUIT)),
 	]
@@ -26,12 +27,16 @@ func _ready() -> void:
 		for i in main_buttons.size():
 			main_buttons[i].position.y = 158 + i * 48
 			main_buttons[i].size.y = 45
-	settings.load(AUDIO_FILE)
+	settings.load(SETTINGS_FILE)
 	for bus in ["Music", "Effects"]:
-		var button := _button("", 170 + audio_buttons.size() * 56, _toggle_audio.bind(bus))
+		var button := _button("", 170 + settings_buttons.size() * 56, _toggle_audio.bind(bus))
 		button.hide()
-		audio_buttons.append(button)
+		settings_buttons.append(button)
 		_apply_audio(bus)
+	fps_button = _button("", 282, _toggle_fps)
+	fps_button.hide()
+	settings_buttons.append(fps_button)
+	_apply_fps()
 	back = _button("BACK", 338, _back, false)
 	back.hide()
 	confirm = _button("CONFIRM", 282, _confirm)
@@ -48,14 +53,31 @@ func _ready() -> void:
 func _toggle_audio(bus: String) -> void:
 	settings.set_value("muted", bus, not settings.get_value("muted", bus, false))
 	_apply_audio(bus)
-	if settings.save(AUDIO_FILE) != OK:
-		push_warning("Could not save audio preferences.")
+	_save_settings()
+
+
+func _toggle_fps() -> void:
+	settings.set_value("display", "show_fps", not settings.get_value("display", "show_fps", true))
+	_apply_fps()
+	_save_settings()
+
+
+func _apply_fps() -> void:
+	var enabled: bool = settings.get_value("display", "show_fps", true)
+	fps_button.text = "FPS COUNTER   /   " + ("ON" if enabled else "OFF")
+	if player:
+		player.set_fps_visible(enabled)
+
+
+func _save_settings() -> void:
+	if settings.save(SETTINGS_FILE) != OK:
+		push_warning("Could not save menu settings.")
 
 
 func _apply_audio(bus: String) -> void:
 	var muted: bool = settings.get_value("muted", bus, false)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), muted)
-	var button := audio_buttons[0 if bus == "Music" else 1]
+	var button := settings_buttons[0 if bus == "Music" else 1]
 	var caption := "MUSIC" if bus == "Music" else "SOUND EFFECTS"
 	button.text = caption + ("   /   OFF" if muted else "   /   ON")
 
@@ -72,7 +94,7 @@ func _draw_panel() -> void:
 	for x in [0, 7]:
 		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
 	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
-	var title: String = ["PAUSED", "CONTROLS", "AUDIO", "RESTART?", "QUIT?"][page]
+	var title: String = ["PAUSED", "CONTROLS", "SETTINGS", "RESTART?", "QUIT?"][page]
 	if title_screen and page == Page.MAIN:
 		title = "MAIN MENU"
 	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 120 if title == "PAUSED" else 94, PAPER)
@@ -99,13 +121,13 @@ func _open(next: Page) -> void:
 	for button in main_buttons:
 		button.hide()
 	confirm.visible = page == Page.RESTART or page == Page.QUIT
-	for button in audio_buttons:
-		button.visible = page == Page.AUDIO
+	for button in settings_buttons:
+		button.visible = page == Page.SETTINGS
 	confirm.text = "RESTART" if page == Page.RESTART else "QUIT GAME"
 	back.text = "CANCEL" if confirm.visible else "BACK"
 	back.show()
-	if page == Page.AUDIO:
-		audio_buttons[0].grab_focus()
+	if page == Page.SETTINGS:
+		settings_buttons[0].grab_focus()
 	else:
 		back.grab_focus()
 	panel.queue_redraw()
@@ -113,7 +135,7 @@ func _open(next: Page) -> void:
 
 func _back() -> void:
 	$Back.play()
-	for button in audio_buttons:
+	for button in settings_buttons:
 		button.hide()
 	confirm.hide()
 	back.hide()
