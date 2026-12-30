@@ -13,7 +13,10 @@ const MUTED := Color("a2a8a7")
 var main_buttons: Array[Button]
 var back: Button
 var confirm: Button
-enum Page { MAIN, CONTROLS, RESTART, QUIT }
+enum Page { MAIN, CONTROLS, AUDIO, RESTART, QUIT }
+const AUDIO_FILE := "user://menu_audio.cfg"
+var settings := ConfigFile.new()
+var audio_buttons: Array[Button]
 var page := Page.MAIN
 var previous_mouse_mode: Input.MouseMode
 
@@ -25,9 +28,20 @@ func _ready() -> void:
 	main_buttons = [
 		_button("START GAME" if title_screen else "RESUME", 170, _play),
 		_button("CONTROLS", 226, _open.bind(Page.CONTROLS)),
-		_button("RESTART", 282, _open.bind(Page.RESTART)),
-		_button("QUIT GAME", 338, _open.bind(Page.QUIT)),
+		_button("AUDIO", 282, _open.bind(Page.AUDIO)),
+		_button("RESTART", 338, _open.bind(Page.RESTART)),
+		_button("QUIT GAME", 394, _open.bind(Page.QUIT)),
 	]
+	if not title_screen:
+		for i in main_buttons.size():
+			main_buttons[i].position.y = 158 + i * 48
+			main_buttons[i].size.y = 45
+	settings.load(AUDIO_FILE)
+	for bus in ["Music", "Effects"]:
+		var button := _button("", 170 + audio_buttons.size() * 56, _toggle_audio.bind(bus))
+		button.hide()
+		audio_buttons.append(button)
+		_apply_audio(bus)
 	back = _button("BACK", 338, _back)
 	back.hide()
 	confirm = _button("CONFIRM", 282, _confirm)
@@ -35,10 +49,25 @@ func _ready() -> void:
 	if title_screen:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		main_buttons[Page.RESTART].hide()
-		main_buttons[Page.QUIT].position.y = 282
+		main_buttons[Page.QUIT].position.y = 338
 		music.play()
 		show()
 		main_buttons[0].grab_focus()
+
+
+func _toggle_audio(bus: String) -> void:
+	settings.set_value("muted", bus, not settings.get_value("muted", bus, false))
+	_apply_audio(bus)
+	if settings.save(AUDIO_FILE) != OK:
+		push_warning("Could not save audio preferences.")
+
+
+func _apply_audio(bus: String) -> void:
+	var muted: bool = settings.get_value("muted", bus, false)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), muted)
+	var button := audio_buttons[0 if bus == "Music" else 1]
+	var caption := "MUSIC" if bus == "Music" else "SOUND EFFECTS"
+	button.text = caption + ("   /   OFF" if muted else "   /   ON")
 
 
 func _play() -> void:
@@ -66,7 +95,7 @@ func _draw_panel() -> void:
 	for x in [0, 7]:
 		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
 	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
-	var title: String = ["PAUSED", "CONTROLS", "RESTART?", "QUIT?"][page]
+	var title: String = ["PAUSED", "CONTROLS", "AUDIO", "RESTART?", "QUIT?"][page]
 	if title_screen and page == Page.MAIN:
 		title = "MAIN MENU"
 	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 120 if title == "PAUSED" else 94, PAPER)
@@ -92,16 +121,23 @@ func _open(next: Page) -> void:
 	page = next
 	for button in main_buttons:
 		button.hide()
-	confirm.visible = page != Page.CONTROLS
+	confirm.visible = page == Page.RESTART or page == Page.QUIT
+	for button in audio_buttons:
+		button.visible = page == Page.AUDIO
 	confirm.text = "RESTART" if page == Page.RESTART else "QUIT GAME"
 	back.text = "CANCEL" if confirm.visible else "BACK"
 	back.show()
-	back.grab_focus()
+	if page == Page.AUDIO:
+		audio_buttons[0].grab_focus()
+	else:
+		back.grab_focus()
 	panel.queue_redraw()
 
 
 func _back() -> void:
 	$Back.play()
+	for button in audio_buttons:
+		button.hide()
 	confirm.hide()
 	back.hide()
 	for button in main_buttons:
