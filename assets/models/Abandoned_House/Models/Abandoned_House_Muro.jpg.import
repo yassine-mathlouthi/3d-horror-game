@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://j5i8ronyye77"
 path.s3tc="res://.godot/imported/Abandoned_House_Muro.jpg-29e375c04968f1f90628cd76363f3beb.s3tc.ctex"
+path.etc2="res://.godot/imported/Abandoned_House_Muro.jpg-29e375c04968f1f90628cd76363f3beb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Models/Abandoned_House_Muro.jpg"
-dest_files=["res://.godot/imported/Abandoned_House_Muro.jpg-29e375c04968f1f90628cd76363f3beb.s3tc.ctex"]
+dest_files=["res://.godot/imported/Abandoned_House_Muro.jpg-29e375c04968f1f90628cd76363f3beb.s3tc.ctex", "res://.godot/imported/Abandoned_House_Muro.jpg-29e375c04968f1f90628cd76363f3beb.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dx08lovlwl508"
 path.s3tc="res://.godot/imported/Techo.jpg-a1f742755e3f04f1f91b85f7d9db9169.s3tc.ctex"
+path.etc2="res://.godot/imported/Techo.jpg-a1f742755e3f04f1f91b85f7d9db9169.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Techo.jpg"
-dest_files=["res://.godot/imported/Techo.jpg-a1f742755e3f04f1f91b85f7d9db9169.s3tc.ctex"]
+dest_files=["res://.godot/imported/Techo.jpg-a1f742755e3f04f1f91b85f7d9db9169.s3tc.ctex", "res://.godot/imported/Techo.jpg-a1f742755e3f04f1f91b85f7d9db9169.etc2.ctex"]
 
 [params]
 

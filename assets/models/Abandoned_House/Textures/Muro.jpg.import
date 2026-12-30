@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://baldssk5rdvss"
 path.s3tc="res://.godot/imported/Muro.jpg-89a296adc4b58c3e3155232032db6b10.s3tc.ctex"
+path.etc2="res://.godot/imported/Muro.jpg-89a296adc4b58c3e3155232032db6b10.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Muro.jpg"
-dest_files=["res://.godot/imported/Muro.jpg-89a296adc4b58c3e3155232032db6b10.s3tc.ctex"]
+dest_files=["res://.godot/imported/Muro.jpg-89a296adc4b58c3e3155232032db6b10.s3tc.ctex", "res://.godot/imported/Muro.jpg-89a296adc4b58c3e3155232032db6b10.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcn207ytk3kld"
 path.s3tc="res://.godot/imported/Abandoned_House_Techo.jpg-c2d71daf646b17dcde098af5f1481b4e.s3tc.ctex"
+path.etc2="res://.godot/imported/Abandoned_House_Techo.jpg-c2d71daf646b17dcde098af5f1481b4e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Models/Abandoned_House_Techo.jpg"
-dest_files=["res://.godot/imported/Abandoned_House_Techo.jpg-c2d71daf646b17dcde098af5f1481b4e.s3tc.ctex"]
+dest_files=["res://.godot/imported/Abandoned_House_Techo.jpg-c2d71daf646b17dcde098af5f1481b4e.s3tc.ctex", "res://.godot/imported/Abandoned_House_Techo.jpg-c2d71daf646b17dcde098af5f1481b4e.etc2.ctex"]
 
 [params]
 

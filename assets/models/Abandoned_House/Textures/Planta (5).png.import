@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c18wx2261eofl"
 path.s3tc="res://.godot/imported/Planta (5).png-c06199f882cd476f2149178c0416e822.s3tc.ctex"
+path.etc2="res://.godot/imported/Planta (5).png-c06199f882cd476f2149178c0416e822.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Planta (5).png"
-dest_files=["res://.godot/imported/Planta (5).png-c06199f882cd476f2149178c0416e822.s3tc.ctex"]
+dest_files=["res://.godot/imported/Planta (5).png-c06199f882cd476f2149178c0416e822.s3tc.ctex", "res://.godot/imported/Planta (5).png-c06199f882cd476f2149178c0416e822.etc2.ctex"]
 
 [params]
 

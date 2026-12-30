@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2lwq8g6hei0r"
 path.s3tc="res://.godot/imported/Foco.png-2620c176fbc22a73e6221f552f0583f1.s3tc.ctex"
+path.etc2="res://.godot/imported/Foco.png-2620c176fbc22a73e6221f552f0583f1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Foco.png"
-dest_files=["res://.godot/imported/Foco.png-2620c176fbc22a73e6221f552f0583f1.s3tc.ctex"]
+dest_files=["res://.godot/imported/Foco.png-2620c176fbc22a73e6221f552f0583f1.s3tc.ctex", "res://.godot/imported/Foco.png-2620c176fbc22a73e6221f552f0583f1.etc2.ctex"]
 
 [params]
 

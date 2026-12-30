@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvvgoegny42tl"
 path.s3tc="res://.godot/imported/Pasto2.jpg-edb3b198c6632df004ea8e44e4566f3b.s3tc.ctex"
+path.etc2="res://.godot/imported/Pasto2.jpg-edb3b198c6632df004ea8e44e4566f3b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Pasto2.jpg"
-dest_files=["res://.godot/imported/Pasto2.jpg-edb3b198c6632df004ea8e44e4566f3b.s3tc.ctex"]
+dest_files=["res://.godot/imported/Pasto2.jpg-edb3b198c6632df004ea8e44e4566f3b.s3tc.ctex", "res://.godot/imported/Pasto2.jpg-edb3b198c6632df004ea8e44e4566f3b.etc2.ctex"]
 
 [params]
 

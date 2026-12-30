@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy4ulj8ttoo04"
 path.s3tc="res://.godot/imported/Piso2.jpg-e8bba5b612cd83c977aacd5759e28a22.s3tc.ctex"
+path.etc2="res://.godot/imported/Piso2.jpg-e8bba5b612cd83c977aacd5759e28a22.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Piso2.jpg"
-dest_files=["res://.godot/imported/Piso2.jpg-e8bba5b612cd83c977aacd5759e28a22.s3tc.ctex"]
+dest_files=["res://.godot/imported/Piso2.jpg-e8bba5b612cd83c977aacd5759e28a22.s3tc.ctex", "res://.godot/imported/Piso2.jpg-e8bba5b612cd83c977aacd5759e28a22.etc2.ctex"]
 
 [params]
 

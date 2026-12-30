@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b407ksf6n5w5k"
 path.s3tc="res://.godot/imported/Puerta.jpg-bf3fd107985de589fc44bd9aa2eb115f.s3tc.ctex"
+path.etc2="res://.godot/imported/Puerta.jpg-bf3fd107985de589fc44bd9aa2eb115f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Puerta.jpg"
-dest_files=["res://.godot/imported/Puerta.jpg-bf3fd107985de589fc44bd9aa2eb115f.s3tc.ctex"]
+dest_files=["res://.godot/imported/Puerta.jpg-bf3fd107985de589fc44bd9aa2eb115f.s3tc.ctex", "res://.godot/imported/Puerta.jpg-bf3fd107985de589fc44bd9aa2eb115f.etc2.ctex"]
 
 [params]
 

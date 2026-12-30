@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dq82q0cca51xx"
 path.s3tc="res://.godot/imported/Pared2.jpg-24472b053370022d91cc5fcaebe49a38.s3tc.ctex"
+path.etc2="res://.godot/imported/Pared2.jpg-24472b053370022d91cc5fcaebe49a38.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Pared2.jpg"
-dest_files=["res://.godot/imported/Pared2.jpg-24472b053370022d91cc5fcaebe49a38.s3tc.ctex"]
+dest_files=["res://.godot/imported/Pared2.jpg-24472b053370022d91cc5fcaebe49a38.s3tc.ctex", "res://.godot/imported/Pared2.jpg-24472b053370022d91cc5fcaebe49a38.etc2.ctex"]
 
 [params]
 

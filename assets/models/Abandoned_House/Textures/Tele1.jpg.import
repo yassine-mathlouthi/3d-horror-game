@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5b4ao8rhqg6h"
 path.s3tc="res://.godot/imported/Tele1.jpg-6ca0137328c753e46b1f4fb1b969f3f1.s3tc.ctex"
+path.etc2="res://.godot/imported/Tele1.jpg-6ca0137328c753e46b1f4fb1b969f3f1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Tele1.jpg"
-dest_files=["res://.godot/imported/Tele1.jpg-6ca0137328c753e46b1f4fb1b969f3f1.s3tc.ctex"]
+dest_files=["res://.godot/imported/Tele1.jpg-6ca0137328c753e46b1f4fb1b969f3f1.s3tc.ctex", "res://.godot/imported/Tele1.jpg-6ca0137328c753e46b1f4fb1b969f3f1.etc2.ctex"]
 
 [params]
 

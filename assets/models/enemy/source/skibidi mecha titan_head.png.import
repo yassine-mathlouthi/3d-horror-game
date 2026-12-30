@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4po2dhji8qsw"
 path.s3tc="res://.godot/imported/skibidi mecha titan_head.png-67b62444e91c2ea5e08212498f4bf2c1.s3tc.ctex"
+path.etc2="res://.godot/imported/skibidi mecha titan_head.png-67b62444e91c2ea5e08212498f4bf2c1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/enemy/source/skibidi mecha titan_head.png"
-dest_files=["res://.godot/imported/skibidi mecha titan_head.png-67b62444e91c2ea5e08212498f4bf2c1.s3tc.ctex"]
+dest_files=["res://.godot/imported/skibidi mecha titan_head.png-67b62444e91c2ea5e08212498f4bf2c1.s3tc.ctex", "res://.godot/imported/skibidi mecha titan_head.png-67b62444e91c2ea5e08212498f4bf2c1.etc2.ctex"]
 
 [params]
 

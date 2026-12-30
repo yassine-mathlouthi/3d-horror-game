@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drn227bx0fhg1"
 path.s3tc="res://.godot/imported/Madera2.jpg-e6e8656173f80157f71d74b340b318d7.s3tc.ctex"
+path.etc2="res://.godot/imported/Madera2.jpg-e6e8656173f80157f71d74b340b318d7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Madera2.jpg"
-dest_files=["res://.godot/imported/Madera2.jpg-e6e8656173f80157f71d74b340b318d7.s3tc.ctex"]
+dest_files=["res://.godot/imported/Madera2.jpg-e6e8656173f80157f71d74b340b318d7.s3tc.ctex", "res://.godot/imported/Madera2.jpg-e6e8656173f80157f71d74b340b318d7.etc2.ctex"]
 
 [params]
 

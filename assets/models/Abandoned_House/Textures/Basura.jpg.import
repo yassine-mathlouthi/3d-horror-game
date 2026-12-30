@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr6r1cu722vwt"
 path.s3tc="res://.godot/imported/Basura.jpg-ae123c31729aac78cc57005b749c8729.s3tc.ctex"
+path.etc2="res://.godot/imported/Basura.jpg-ae123c31729aac78cc57005b749c8729.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Basura.jpg"
-dest_files=["res://.godot/imported/Basura.jpg-ae123c31729aac78cc57005b749c8729.s3tc.ctex"]
+dest_files=["res://.godot/imported/Basura.jpg-ae123c31729aac78cc57005b749c8729.s3tc.ctex", "res://.godot/imported/Basura.jpg-ae123c31729aac78cc57005b749c8729.etc2.ctex"]
 
 [params]
 

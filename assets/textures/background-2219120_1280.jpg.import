@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpgg4wrdbgh6a"
 path.s3tc="res://.godot/imported/background-2219120_1280.jpg-eed2e10bdfb0c2e9de8e4a279bd1b4ca.s3tc.ctex"
+path.etc2="res://.godot/imported/background-2219120_1280.jpg-eed2e10bdfb0c2e9de8e4a279bd1b4ca.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/background-2219120_1280.jpg"
-dest_files=["res://.godot/imported/background-2219120_1280.jpg-eed2e10bdfb0c2e9de8e4a279bd1b4ca.s3tc.ctex"]
+dest_files=["res://.godot/imported/background-2219120_1280.jpg-eed2e10bdfb0c2e9de8e4a279bd1b4ca.s3tc.ctex", "res://.godot/imported/background-2219120_1280.jpg-eed2e10bdfb0c2e9de8e4a279bd1b4ca.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxgmqxjcmxlpt"
 path.s3tc="res://.godot/imported/Carton.jpg-f53383e8aba780370eeffa0d3ee5c474.s3tc.ctex"
+path.etc2="res://.godot/imported/Carton.jpg-f53383e8aba780370eeffa0d3ee5c474.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Carton.jpg"
-dest_files=["res://.godot/imported/Carton.jpg-f53383e8aba780370eeffa0d3ee5c474.s3tc.ctex"]
+dest_files=["res://.godot/imported/Carton.jpg-f53383e8aba780370eeffa0d3ee5c474.s3tc.ctex", "res://.godot/imported/Carton.jpg-f53383e8aba780370eeffa0d3ee5c474.etc2.ctex"]
 
 [params]
 

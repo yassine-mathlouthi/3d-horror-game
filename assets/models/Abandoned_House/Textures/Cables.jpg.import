@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhfqkpdnpr4rw"
 path.s3tc="res://.godot/imported/Cables.jpg-e30c93d90d91019aa00ba8639184500d.s3tc.ctex"
+path.etc2="res://.godot/imported/Cables.jpg-e30c93d90d91019aa00ba8639184500d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Cables.jpg"
-dest_files=["res://.godot/imported/Cables.jpg-e30c93d90d91019aa00ba8639184500d.s3tc.ctex"]
+dest_files=["res://.godot/imported/Cables.jpg-e30c93d90d91019aa00ba8639184500d.s3tc.ctex", "res://.godot/imported/Cables.jpg-e30c93d90d91019aa00ba8639184500d.etc2.ctex"]
 
 [params]
 

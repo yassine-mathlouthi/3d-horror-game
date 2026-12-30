@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://br8iv45achmxt"
 path.s3tc="res://.godot/imported/Abandoned_House_fusil.png-6b6a0c0b24a13c59ab6b54e1fcf61daa.s3tc.ctex"
+path.etc2="res://.godot/imported/Abandoned_House_fusil.png-6b6a0c0b24a13c59ab6b54e1fcf61daa.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Models/Abandoned_House_fusil.png"
-dest_files=["res://.godot/imported/Abandoned_House_fusil.png-6b6a0c0b24a13c59ab6b54e1fcf61daa.s3tc.ctex"]
+dest_files=["res://.godot/imported/Abandoned_House_fusil.png-6b6a0c0b24a13c59ab6b54e1fcf61daa.s3tc.ctex", "res://.godot/imported/Abandoned_House_fusil.png-6b6a0c0b24a13c59ab6b54e1fcf61daa.etc2.ctex"]
 
 [params]
 

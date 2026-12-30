@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbklo4to0cwio"
 path.s3tc="res://.godot/imported/Metal1.jpg-19acdeae092f54f1a05dc1deef0b620f.s3tc.ctex"
+path.etc2="res://.godot/imported/Metal1.jpg-19acdeae092f54f1a05dc1deef0b620f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Metal1.jpg"
-dest_files=["res://.godot/imported/Metal1.jpg-19acdeae092f54f1a05dc1deef0b620f.s3tc.ctex"]
+dest_files=["res://.godot/imported/Metal1.jpg-19acdeae092f54f1a05dc1deef0b620f.s3tc.ctex", "res://.godot/imported/Metal1.jpg-19acdeae092f54f1a05dc1deef0b620f.etc2.ctex"]
 
 [params]
 

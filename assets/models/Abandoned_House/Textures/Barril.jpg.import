@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://beu6strtn1k5n"
 path.s3tc="res://.godot/imported/Barril.jpg-f6be10cd9f9a88aff49756c75e48a846.s3tc.ctex"
+path.etc2="res://.godot/imported/Barril.jpg-f6be10cd9f9a88aff49756c75e48a846.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/Barril.jpg"
-dest_files=["res://.godot/imported/Barril.jpg-f6be10cd9f9a88aff49756c75e48a846.s3tc.ctex"]
+dest_files=["res://.godot/imported/Barril.jpg-f6be10cd9f9a88aff49756c75e48a846.s3tc.ctex", "res://.godot/imported/Barril.jpg-f6be10cd9f9a88aff49756c75e48a846.etc2.ctex"]
 
 [params]
 

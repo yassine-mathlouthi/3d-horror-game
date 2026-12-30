@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmosxujk3ypk0"
 path.s3tc="res://.godot/imported/Abandoned_House_Arbol1.png-c8fb981b22f695a4d97b898e838a8abf.s3tc.ctex"
+path.etc2="res://.godot/imported/Abandoned_House_Arbol1.png-c8fb981b22f695a4d97b898e838a8abf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Models/Abandoned_House_Arbol1.png"
-dest_files=["res://.godot/imported/Abandoned_House_Arbol1.png-c8fb981b22f695a4d97b898e838a8abf.s3tc.ctex"]
+dest_files=["res://.godot/imported/Abandoned_House_Arbol1.png-c8fb981b22f695a4d97b898e838a8abf.s3tc.ctex", "res://.godot/imported/Abandoned_House_Arbol1.png-c8fb981b22f695a4d97b898e838a8abf.etc2.ctex"]
 
 [params]
 

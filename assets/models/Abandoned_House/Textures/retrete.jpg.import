@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dh734m7rwmus8"
 path.s3tc="res://.godot/imported/retrete.jpg-fc199f339ba12a58f7a9ee07ede35411.s3tc.ctex"
+path.etc2="res://.godot/imported/retrete.jpg-fc199f339ba12a58f7a9ee07ede35411.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/Abandoned_House/Textures/retrete.jpg"
-dest_files=["res://.godot/imported/retrete.jpg-fc199f339ba12a58f7a9ee07ede35411.s3tc.ctex"]
+dest_files=["res://.godot/imported/retrete.jpg-fc199f339ba12a58f7a9ee07ede35411.s3tc.ctex", "res://.godot/imported/retrete.jpg-fc199f339ba12a58f7a9ee07ede35411.etc2.ctex"]
 
 [params]
 

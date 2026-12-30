@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://pr2go6uq60pl"
 path.bptc="res://.godot/imported/mud_road_puresky_4k.exr-a6df3a8271100cc198806371614c40bf.bptc.ctex"
+path.astc="res://.godot/imported/mud_road_puresky_4k.exr-a6df3a8271100cc198806371614c40bf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sky/mud_road_puresky_4k.exr"
-dest_files=["res://.godot/imported/mud_road_puresky_4k.exr-a6df3a8271100cc198806371614c40bf.bptc.ctex"]
+dest_files=["res://.godot/imported/mud_road_puresky_4k.exr-a6df3a8271100cc198806371614c40bf.bptc.ctex", "res://.godot/imported/mud_road_puresky_4k.exr-a6df3a8271100cc198806371614c40bf.astc.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cet66hmxhpmjv"
 path.s3tc="res://.godot/imported/skibidi mecha titan_suit_shirt_n.png-d9f40bea7b770e569f709188adf0a579.s3tc.ctex"
+path.etc2="res://.godot/imported/skibidi mecha titan_suit_shirt_n.png-d9f40bea7b770e569f709188adf0a579.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/enemy/source/skibidi mecha titan_suit_shirt_n.png"
-dest_files=["res://.godot/imported/skibidi mecha titan_suit_shirt_n.png-d9f40bea7b770e569f709188adf0a579.s3tc.ctex"]
+dest_files=["res://.godot/imported/skibidi mecha titan_suit_shirt_n.png-d9f40bea7b770e569f709188adf0a579.s3tc.ctex", "res://.godot/imported/skibidi mecha titan_suit_shirt_n.png-d9f40bea7b770e569f709188adf0a579.etc2.ctex"]
 
 [params]
 
