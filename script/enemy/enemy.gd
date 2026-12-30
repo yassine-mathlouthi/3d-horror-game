@@ -48,6 +48,7 @@ var random := RandomNumberGenerator.new()
 
 @export_group("Jumpscare")
 @export var catch_distance := 1.35
+@export var catch_height_tolerance := 1.6
 
 @onready var imported_animation_player: AnimationPlayer = $AnimationPlayer
 @onready var animation_tree: AnimationTree = $AnimationTree
@@ -103,9 +104,14 @@ func _try_catch_player() -> bool:
 		return has_caught_player
 
 	var flat_offset := player.global_position - global_position
+	if absf(flat_offset.y) > catch_height_tolerance:
+		return false
 	flat_offset.y = 0.0
 
-	if flat_offset.length() > catch_distance:
+	if flat_offset.length_squared() > catch_distance * catch_distance:
+		return false
+	# Check body height as well as sight: a low wall can leave the head visible.
+	if not _has_clear_line_to_player() or not _has_clear_line_to_player(0.8):
 		return false
 
 	_catch_player()
@@ -193,9 +199,9 @@ func _can_see_player() -> bool:
 	return _has_clear_line_to_player()
 
 
-func _has_clear_line_to_player() -> bool:
-	var ray_start := global_position + Vector3.UP * eye_height
-	var ray_end := player.global_position + Vector3.UP * eye_height
+func _has_clear_line_to_player(height: float = eye_height) -> bool:
+	var ray_start := global_position + Vector3.UP * height
+	var ray_end := player.global_position + Vector3.UP * height
 	var query := PhysicsRayQueryParameters3D.create(
 		ray_start,
 		ray_end,
