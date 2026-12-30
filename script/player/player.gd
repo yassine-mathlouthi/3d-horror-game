@@ -73,11 +73,14 @@ func _input(event: InputEvent) -> void:
 	if not controls_enabled or inventory_open:
 		return
 	if event is InputEventMouseMotion:
-		var look_delta: Vector2 = event.relative * sensitivity
-		rotate_y(deg_to_rad(-look_delta.x))
-		visuals.rotate_y(deg_to_rad(look_delta.x))
-		look_pitch = clamp(look_pitch + deg_to_rad(-look_delta.y), MIN_LOOK_ANGLE, MAX_LOOK_ANGLE)
-		camera_mount.rotation.x = look_pitch
+		look(event.relative * sensitivity)
+
+
+func look(look_delta: Vector2) -> void:
+	rotate_y(deg_to_rad(-look_delta.x))
+	visuals.rotate_y(deg_to_rad(look_delta.x))
+	look_pitch = clamp(look_pitch + deg_to_rad(-look_delta.y), MIN_LOOK_ANGLE, MAX_LOOK_ANGLE)
+	camera_mount.rotation.x = look_pitch
 
 func _physics_process(delta: float) -> void:
 	if global_position.y < FALL_LIMIT:
@@ -105,7 +108,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_handle_interaction()
 
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		
 	# flash light logique 
@@ -113,7 +116,7 @@ func _physics_process(delta: float) -> void:
 		FLASH_BY_DEFAULT = !FLASH_BY_DEFAULT
 		_set_flashlight_visible(FLASH_BY_DEFAULT)
 		
-	var input_dir := Input.get_vector("right", "left", "forward", "back")
+	var input_dir := Input.get_vector("left", "right", "forward", "back")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
 		_play_movement_animation()
