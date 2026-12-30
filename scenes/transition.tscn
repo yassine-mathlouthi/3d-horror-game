@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://script/transition.gd" id="script"]
+[ext_resource type="FontFile" path="res://assets/ui/pause/BebasNeue-Regular.ttf" id="font"]
+
+[node name="Transition" type="CanvasLayer"]
+process_mode = 3
+layer = 120
+visible = false
+script = ExtResource("script")
+
+[node name="Black" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Loading" type="Label" parent="Black"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -118.0
+offset_top = -58.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.94, 0.92, 0.88, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 23
+text = "LOADING"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Signal" type="ColorRect" parent="Black/Loading"]
+offset_left = 11.0
+offset_top = 11.0
+offset_right = 15.0
+offset_bottom = 23.0
+color = Color(1, 0.2, 0.15, 1)

@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Inventory="*res://script/inventory/Inventory.gd"
+Transition="*res://scenes/transition.tscn"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [debug]

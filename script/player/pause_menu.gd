@@ -62,14 +62,7 @@ func _apply_audio(bus: String) -> void:
 
 func _play() -> void:
 	if title_screen:
-		set_process_input(false)
-		for button in main_buttons:
-			button.disabled = true
-		var fade := create_tween().set_parallel()
-		fade.tween_property(music, "volume_db", -60.0, 0.38)
-		fade.tween_property(panel, "modulate:a", 0.0, 0.38)
-		await fade.finished
-		get_tree().change_scene_to_file("res://scenes/world.tscn")
+		Transition.change(Transition.WORLD, music)
 	else:
 		_resume()
 
@@ -136,13 +129,11 @@ func _confirm() -> void:
 	if page == Page.QUIT:
 		get_tree().quit()
 	elif page == Page.RESTART:
-		_resume()
-		Inventory.items.clear()
-		get_tree().reload_current_scene()
+		Transition.change(Transition.WORLD, music)
 
 
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("menu"):
+	if Transition.visible or not event.is_action_pressed("menu"):
 		return
 	if visible and back.visible:
 		_back()

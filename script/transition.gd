@@ -1,0 +1,63 @@
+extends CanvasLayer
+
+const WORLD := "res://scenes/world.tscn"
+@onready var black: ColorRect = $Black
+@onready var loading: Label = $Black/Loading
+
+
+func _input(_event: InputEvent) -> void:
+	if visible:
+		get_viewport().set_input_as_handled()
+
+
+func change(destination: String, music: AudioStreamPlayer = null) -> void:
+	if visible:
+		return
+	var tree := get_tree()
+	var was_paused := tree.paused
+	var entering_world := destination == WORLD
+	var original_volume := music.volume_db if music else 0.0
+	if ResourceLoader.load_threaded_request(destination, "PackedScene") != OK:
+		push_error("Could not request " + destination)
+		return
+
+	black.modulate.a = 0.0
+	loading.visible = entering_world
+	show()
+	var fade := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	fade.tween_property(black, "modulate:a", 1.0, 0.28)
+	if music:
+		fade.tween_property(music, "volume_db", -60.0, 0.28)
+	await fade.finished
+
+	var pulse: Tween
+	if entering_world:
+		loading.modulate.a = 1.0
+		pulse = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(loading, "modulate:a", 0.28, 0.55)
+		pulse.tween_property(loading, "modulate:a", 1.0, 0.55)
+
+	# Present the black frame even when restarting an already cached scene.
+	await RenderingServer.frame_post_draw
+	while ResourceLoader.load_threaded_get_status(destination) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await tree.process_frame
+	var scene := ResourceLoader.load_threaded_get(destination) as PackedScene
+	tree.paused = true
+	if scene and tree.change_scene_to_packed(scene) == OK:
+		if entering_world:
+			Inventory.items.clear()
+		await tree.scene_changed
+		# Keep initial uploads and shader compilation behind the curtain.
+		await RenderingServer.frame_post_draw
+		was_paused = false
+	else:
+		push_error("Could not enter " + destination)
+		if music:
+			music.volume_db = original_volume
+
+	if pulse:
+		pulse.kill()
+	loading.hide()
+	await create_tween().set_trans(Tween.TRANS_SINE).tween_property(black, "modulate:a", 0.0, 0.4).finished
+	hide()
+	tree.paused = was_paused
