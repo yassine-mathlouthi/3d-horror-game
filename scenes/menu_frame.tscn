@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/menu/focus.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/select.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu/back.ogg" id="7"]
+
+[node name="MenuFrame" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+visible = false
+
+[node name="Feed" type="ColorRect" parent="."]
+color = Color(0.025, 0.033, 0.038, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Control" parent="Feed"]
+mouse_filter = 2
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+volume_db = -8.0
+
+[node name="Focus" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+bus = &"Effects"
+volume_db = -5.0
+
+[node name="Select" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+bus = &"Effects"
+
+[node name="Back" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+bus = &"Effects"
