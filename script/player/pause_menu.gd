@@ -7,7 +7,8 @@ const MUTED := Color("a2a8a7")
 
 @onready var feed: ColorRect = $Feed
 @onready var panel: Control = $Feed/Panel
-@onready var player = $"../Player"
+@onready var player = get_node_or_null("../Player")
+@onready var title_screen := player == null
 var main_buttons: Array[Button]
 var back: Button
 var confirm: Button
@@ -21,7 +22,7 @@ func _ready() -> void:
 	feed.resized.connect(_layout)
 	_layout()
 	main_buttons = [
-		_button("RESUME", 170, _resume),
+		_button("START GAME" if title_screen else "RESUME", 170, _play),
 		_button("CONTROLS", 226, _open.bind(Page.CONTROLS)),
 		_button("RESTART", 282, _open.bind(Page.RESTART)),
 		_button("QUIT GAME", 338, _open.bind(Page.QUIT)),
@@ -30,6 +31,19 @@ func _ready() -> void:
 	back.hide()
 	confirm = _button("CONFIRM", 282, _confirm)
 	confirm.hide()
+	if title_screen:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		main_buttons[Page.RESTART].hide()
+		main_buttons[Page.QUIT].position.y = 282
+		show()
+		main_buttons[0].grab_focus()
+
+
+func _play() -> void:
+	if title_screen:
+		get_tree().change_scene_to_file("res://scenes/world.tscn")
+	else:
+		_resume()
 
 
 func _layout() -> void:
@@ -44,14 +58,18 @@ func _draw_panel() -> void:
 		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
 	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
 	var title: String = ["PAUSED", "CONTROLS", "RESTART?", "QUIT?"][page]
-	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 120 if page == Page.MAIN else 94, PAPER)
+	if title_screen and page == Page.MAIN:
+		title = "MAIN MENU"
+	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 120 if title == "PAUSED" else 94, PAPER)
 	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
 	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
 	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
 	panel.draw_string(font, Vector2(9, 427), "ESC", 0, -1, 12, PAPER)
-	panel.draw_string(font, Vector2(53, 427), "Back" if back.visible else "Return to game", 0, -1, 13, MUTED)
+	var hint := "Quit game" if title_screen else "Return to game"
+	panel.draw_string(font, Vector2(53, 427), "Back" if back.visible else hint, 0, -1, 13, MUTED)
 	if confirm.visible:
-		panel.draw_string(font, Vector2(0, 186), "Current progress will be lost.", 0, -1, 16, PAPER)
+		var message := "Exit the game?" if title_screen else "Current progress will be lost."
+		panel.draw_string(font, Vector2(0, 186), message, 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
 		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "Tab"]
 		var actions := ["Move", "Look", "Run", "Jump", "Interact", "Flashlight", "Inventory"]
@@ -78,6 +96,7 @@ func _back() -> void:
 	back.hide()
 	for button in main_buttons:
 		button.show()
+	main_buttons[Page.RESTART].visible = not title_screen
 	main_buttons[page].grab_focus()
 	page = Page.MAIN
 	panel.queue_redraw()
@@ -124,6 +143,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if visible and back.visible:
 		_back()
+	elif title_screen:
+		_open(Page.QUIT)
 	elif visible:
 		_resume()
 	elif player.controls_enabled and not get_tree().paused:

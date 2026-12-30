@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="3d-game-fps"
 config/version="0.1.21"
-run/main_scene="uid://ddwjxf64t3pca"
+run/main_scene="res://scenes/pause_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
