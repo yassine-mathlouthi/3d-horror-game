@@ -7,6 +7,8 @@ const MIN_LOOK_ANGLE := deg_to_rad(-60.0)
 const MAX_LOOK_ANGLE := deg_to_rad(70.0)
 const FIRST_PERSON_HIDDEN_LAYER := 2
 const INTERACTION_DISTANCE := 3.0
+const FALL_LIMIT := -6.0 # Below the basement.
+@onready var spawn_transform := global_transform
 @onready var flashlight_fill: OmniLight3D = $camera_mount/Camera3D/FlashlightFill
 @onready var flashlight: SpotLight3D = $camera_mount/Camera3D/Flashlight
 
@@ -75,6 +77,13 @@ func _input(event: InputEvent) -> void:
 		camera_mount.rotation.x = look_pitch
 
 func _physics_process(delta: float) -> void:
+	if global_position.y < FALL_LIMIT:
+		global_transform = spawn_transform
+		velocity = Vector3.ZERO
+		look_pitch = 0.0
+		camera_mount.rotation.x = 0.0
+		reset_physics_interpolation()
+		return
 	is_running = Input.is_action_pressed("run")
 	var speed := RUN_SPEED if is_running else WALKING_SPEED
 	

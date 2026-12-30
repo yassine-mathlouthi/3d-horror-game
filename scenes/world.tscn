@@ -9,6 +9,12 @@
 [ext_resource type="PackedScene" uid="uid://cda61aij20use" path="res://scenes/abandoned_house.scn" id="7_i7141"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
 
+[sub_resource type="BoxShape3D" id="BoundarySide"]
+size = Vector3(1, 24, 61)
+
+[sub_resource type="BoxShape3D" id="BoundaryEnd"]
+size = Vector3(46, 24, 1)
+
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_71j4m"]
 panorama = ExtResource("1_71j4m")
 energy_multiplier = 0.18
@@ -40,6 +46,25 @@ agent_radius = 0.25
 agent_max_climb = 0.3
 
 [node name="world" type="Node3D" unique_id=238322116]
+
+[node name="MapBounds" type="StaticBody3D" parent="."]
+position = Vector3(2, 6, -23)
+
+[node name="West" type="CollisionShape3D" parent="MapBounds"]
+position = Vector3(-22, 0, 0)
+shape = SubResource("BoundarySide")
+
+[node name="East" type="CollisionShape3D" parent="MapBounds"]
+position = Vector3(22, 0, 0)
+shape = SubResource("BoundarySide")
+
+[node name="North" type="CollisionShape3D" parent="MapBounds"]
+position = Vector3(0, 0, -29.5)
+shape = SubResource("BoundaryEnd")
+
+[node name="South" type="CollisionShape3D" parent="MapBounds"]
+position = Vector3(0, 0, 29.5)
+shape = SubResource("BoundaryEnd")
 
 [node name="Environment" type="Node3D" parent="." unique_id=1924514948]
 
