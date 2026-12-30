@@ -10,7 +10,9 @@ const MUTED := Color("a2a8a7")
 @onready var player = $"../Player"
 var main_buttons: Array[Button]
 var back: Button
-var controls_open := false
+var confirm: Button
+enum Page { MAIN, CONTROLS, RESTART, QUIT }
+var page := Page.MAIN
 var previous_mouse_mode: Input.MouseMode
 
 
@@ -20,10 +22,14 @@ func _ready() -> void:
 	_layout()
 	main_buttons = [
 		_button("RESUME", 170, _resume),
-		_button("CONTROLS", 226, _show_controls),
+		_button("CONTROLS", 226, _open.bind(Page.CONTROLS)),
+		_button("RESTART", 282, _open.bind(Page.RESTART)),
+		_button("QUIT GAME", 338, _open.bind(Page.QUIT)),
 	]
 	back = _button("BACK", 338, _back)
 	back.hide()
+	confirm = _button("CONFIRM", 282, _confirm)
+	confirm.hide()
 
 
 func _layout() -> void:
@@ -37,14 +43,16 @@ func _draw_panel() -> void:
 	for x in [0, 7]:
 		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
 	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
-	var title := "CONTROLS" if controls_open else "PAUSED"
-	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 94 if controls_open else 120, PAPER)
+	var title: String = ["PAUSED", "CONTROLS", "RESTART?", "QUIT?"][page]
+	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 120 if page == Page.MAIN else 94, PAPER)
 	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
 	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
 	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
 	panel.draw_string(font, Vector2(9, 427), "ESC", 0, -1, 12, PAPER)
 	panel.draw_string(font, Vector2(53, 427), "Back" if back.visible else "Return to game", 0, -1, 13, MUTED)
-	if controls_open:
+	if confirm.visible:
+		panel.draw_string(font, Vector2(0, 186), "Current progress will be lost.", 0, -1, 16, PAPER)
+	elif page == Page.CONTROLS:
 		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "Tab"]
 		var actions := ["Move", "Look", "Run", "Jump", "Interact", "Flashlight", "Inventory"]
 		for i in keys.size():
@@ -53,22 +61,35 @@ func _draw_panel() -> void:
 			panel.draw_string(font, Vector2(112, y), actions[i], 0, -1, 15, MUTED)
 
 
-func _show_controls() -> void:
-	controls_open = true
+func _open(next: Page) -> void:
+	page = next
 	for button in main_buttons:
 		button.hide()
+	confirm.visible = page != Page.CONTROLS
+	confirm.text = "RESTART" if page == Page.RESTART else "QUIT GAME"
+	back.text = "CANCEL" if confirm.visible else "BACK"
 	back.show()
 	back.grab_focus()
 	panel.queue_redraw()
 
 
 func _back() -> void:
-	controls_open = false
+	confirm.hide()
 	back.hide()
 	for button in main_buttons:
 		button.show()
-	main_buttons[1].grab_focus()
+	main_buttons[page].grab_focus()
+	page = Page.MAIN
 	panel.queue_redraw()
+
+
+func _confirm() -> void:
+	if page == Page.QUIT:
+		get_tree().quit()
+	elif page == Page.RESTART:
+		_resume()
+		Inventory.items.clear()
+		get_tree().reload_current_scene()
 
 
 func _button(caption: String, y: float, action: Callable) -> Button:
