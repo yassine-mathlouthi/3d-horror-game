@@ -1,5 +1,7 @@
 extends Node3D
 
+const LAMP_GLOW := 0.3
+
 @export var mesh_visibility_range := 90.0
 @export var mesh_visibility_margin := 10.0
 @export var practical_light_energy := 0.48
@@ -8,6 +10,7 @@ extends Node3D
 @export var key_practical_shadow_count := 0
 
 var _lights: Array[Light3D] = []
+var _bulbs: Array[StandardMaterial3D] = []
 var _last_view := Vector3.INF
 var _regular_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 var _lamp_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
@@ -20,6 +23,18 @@ func _ready() -> void:
 	_refresh_lights()
 	_regular_materials.clear()
 	_lamp_materials.clear()
+
+
+func set_house_power(level: float) -> void:
+	# Visibility is managed separately as the player changes rooms.
+	for light in _lights:
+		light.light_energy = _light_energy(light) * level
+	for bulb in _bulbs:
+		bulb.emission_energy_multiplier = LAMP_GLOW * level
+
+
+func _light_energy(light: Light3D) -> float:
+	return practical_light_energy * (1.15 if light is SpotLight3D else 1.0)
 
 
 func _enable_house_collision() -> void:
@@ -116,7 +131,8 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 		fixed_material.emission_enabled = is_lamp_surface
 		if is_lamp_surface:
 			fixed_material.emission = Color(1.0, 0.78, 0.52)
-			fixed_material.emission_energy_multiplier = 0.3
+			fixed_material.emission_energy_multiplier = LAMP_GLOW
+			_bulbs.append(fixed_material)
 		fixed_material.metallic = 0.0
 		fixed_material.roughness = 0.78 if is_lamp_surface else 0.65
 		fixed_material.disable_receive_shadows = false
@@ -129,14 +145,13 @@ func _tune_practical_light(light: Light3D) -> void:
 	_lights.append(light)
 	light.visible = false
 	light.light_color = Color(1.0, 0.76, 0.56)
-	light.light_energy = practical_light_energy
+	light.light_energy = _light_energy(light)
 	light.light_indirect_energy = 0.2
 
 	if light is OmniLight3D:
 		light.omni_range = practical_light_range
 		light.omni_attenuation = 1.15
 	elif light is SpotLight3D:
-		light.light_energy = practical_light_energy * 1.15
 		light.spot_range = practical_light_range + 1.5
 		light.spot_attenuation = 1.15
 		light.spot_angle = clamp(light.spot_angle, 38.0, 70.0)

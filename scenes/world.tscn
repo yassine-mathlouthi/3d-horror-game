@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://script/inventory/quick_slots.gd" id="quick_slots"]
 [ext_resource type="Script" path="res://script/items/house_doors.gd" id="doors"]
 [ext_resource type="Script" path="res://script/house_ambience.gd" id="house_ambience"]
+[ext_resource type="Script" path="res://script/house_power.gd" id="house_power"]
 [ext_resource type="AudioStream" path="res://assets/audio/house/night_draft.ogg" id="wind"]
 [ext_resource type="AudioStream" path="res://assets/audio/house/cellar_drips.ogg" id="drips"]
 [ext_resource type="PackedScene" uid="uid://bvrfbfh5lh5qv" path="res://scenes/enemy.tscn" id="7_7r4gi"]
@@ -112,6 +113,14 @@ unit_size = 3.5
 volume_db = -10.0
 max_db = -8.0
 max_distance = 10.0
+bus = &"Effects"
+
+[node name="HousePower" type="Timer" parent="."]
+one_shot = true
+script = ExtResource("house_power")
+
+[node name="ElectricalSound" type="AudioStreamPlayer" parent="HousePower"]
+volume_db = -10.0
 bus = &"Effects"
 
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
