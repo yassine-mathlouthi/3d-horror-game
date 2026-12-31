@@ -1,12 +1,9 @@
 extends "res://script/menu_frame.gd"
 
-const PORTRAIT := preload("res://assets/ui/pause/lost.webp")
-
 
 func _ready() -> void:
 	super()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	feed.draw.connect(_draw_portrait)
 	panel.draw.connect(_draw_result)
 	var restart := _button("RESTART", 246, _leave.bind(Transition.WORLD))
 	var home := _button("MAIN MENU", 328, _leave.bind(ProjectSettings.get_setting("application/run/main_scene")))
@@ -28,16 +25,6 @@ func _layout() -> void:
 	var factor := minf(feed.size.y / 550.0, feed.size.x / 460.0)
 	panel.scale = Vector2.ONE * factor
 	panel.position = Vector2(feed.size.x * 0.09, feed.size.y * 0.5 - 208 * factor)
-	feed.queue_redraw()
-
-
-func _draw_portrait() -> void:
-	var size := PORTRAIT.get_size() * (feed.size.y * 1.32 / PORTRAIT.get_height())
-	var center := Vector2(feed.size.x * 0.76, feed.size.y * 0.44)
-	var tint := Color.WHITE
-	if feed.size.aspect() < 1.35:
-		tint = Color(0.38, 0.38, 0.38)
-	feed.draw_texture_rect(PORTRAIT, Rect2(center - size * Vector2(0.42, 0.475), size), false, tint)
 
 
 func _draw_result() -> void:

@@ -3,9 +3,19 @@
 [ext_resource type="PackedScene" path="res://scenes/menu_frame.tscn" id="frame"]
 [ext_resource type="Script" path="res://script/game_over.gd" id="screen"]
 [ext_resource type="AudioStream" path="res://assets/audio/menu/last_signal.ogg" id="score"]
+[ext_resource type="Shader" path="res://assets/ui/pause/feed.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/stalker.webp" id="portrait"]
+
+[sub_resource type="ShaderMaterial" id="Feed"]
+shader = ExtResource("shader")
+shader_parameter/portrait = ExtResource("portrait")
+shader_parameter/signal_lost = true
 
 [node name="GameOver" instance=ExtResource("frame")]
 script = ExtResource("screen")
+
+[node name="Feed" parent="." index="0"]
+material = SubResource("Feed")
 
 [node name="Music" parent="." index="1"]
 stream = ExtResource("score")
