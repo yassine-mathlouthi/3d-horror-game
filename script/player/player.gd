@@ -27,6 +27,10 @@ var controls_enabled := true
 var inventory_open := false
 var held_item: Node3D
 var item_tween: Tween
+var item_scene: PackedScene
+var item_model: Node3D
+var item_rest: Vector3
+var fade_material: BaseMaterial3D
 var jumpscare_active := false
 
 
@@ -68,18 +72,43 @@ func _ready() -> void:
 func _equip(view: PackedScene) -> void:
 	if item_tween and item_tween.is_valid():
 		item_tween.kill()
-	if held_item:
-		if not view and controls_enabled:
+	if not view or not controls_enabled:
+		if held_item and controls_enabled:
 			_stow_item()
-			return
-		_clear_item()
-	if view and controls_enabled:
-		held_item = view.instantiate()
-		camera.add_child(held_item)
-		var rest := held_item.position
+		elif held_item:
+			_clear_item()
+		return
+
+	var resume := held_item != null and view == item_scene
+	if view != item_scene:
+		_prepare_item(view)
+	held_item = item_model
+	held_item.show()
+	if fade_material:
+		(held_item as MeshInstance3D).material_override = null
+	if not resume:
+		held_item.position = item_rest
 		held_item.position.y -= 0.08
-		item_tween = held_item.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		item_tween.tween_property(held_item, "position", rest, 0.16)
+	item_tween = held_item.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	item_tween.tween_property(held_item, "position", item_rest, 0.16)
+
+
+func _prepare_item(view: PackedScene) -> void:
+	# Keep only the last view, so repeated slot changes don't allocate meshes or materials.
+	if item_model:
+		item_model.hide()
+		item_model.queue_free()
+	item_scene = view
+	item_model = view.instantiate()
+	camera.add_child(item_model)
+	item_rest = item_model.position
+	fade_material = null
+	var mesh := item_model as MeshInstance3D
+	if mesh:
+		var material := mesh.get_active_material(0) as BaseMaterial3D
+		if material:
+			fade_material = material.duplicate()
+			fade_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 
 
 func _stow_item() -> void:
@@ -87,20 +116,15 @@ func _stow_item() -> void:
 	item_tween = held_item.create_tween().set_parallel()
 	item_tween.tween_property(held_item, "position:y", -0.06, DURATION).as_relative().set_trans(Tween.TRANS_QUAD)
 	# Compatibility renderer needs material alpha. Keep the shared mesh opaque.
-	var mesh := held_item as MeshInstance3D
-	if mesh:
-		var material := mesh.get_active_material(0) as BaseMaterial3D
-		if material:
-			var fade := material.duplicate() as BaseMaterial3D
-			fade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-			mesh.material_override = fade
-			item_tween.tween_property(fade, "albedo_color:a", 0.0, DURATION)
+	if fade_material:
+		fade_material.albedo_color.a = 1.0
+		(held_item as MeshInstance3D).material_override = fade_material
+		item_tween.tween_property(fade_material, "albedo_color:a", 0.0, DURATION)
 	item_tween.chain().tween_callback(_clear_item)
 
 
 func _clear_item() -> void:
 	held_item.hide()
-	held_item.queue_free()
 	held_item = null
 
 
