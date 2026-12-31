@@ -60,6 +60,7 @@ func _take_flashlight() -> void:
 	player.has_flashlight = true
 	player.FLASH_BY_DEFAULT = true
 	player._set_flashlight_visible(true)
+	player.battery_changed.emit()
 	door.blocked_prompt = ""
 	$Sconce.light_energy = 0.09
 	_hint("Find a way out of the house.")

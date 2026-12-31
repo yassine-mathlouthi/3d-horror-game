@@ -11,6 +11,7 @@ const Menu := preload("res://script/menu_frame.gd")
 
 func _ready() -> void:
 	Inventory.changed.connect(queue_redraw)
+	player.battery_changed.connect(queue_redraw)
 	Inventory.equipped_changed.connect(_on_equipped)
 	inventory.visibility_changed.connect(_sync_visibility)
 	player.jumpscare_started.connect(hide)
@@ -62,6 +63,16 @@ func _layout() -> Transform2D:
 
 func _draw() -> void:
 	draw_set_transform_matrix(_layout())
+	if player.has_flashlight:
+		var level: float = player.charge / player.FULL_CHARGE
+		var tint := Menu.SIGNAL if level < 0.2 else Menu.PAPER
+		var y := EDGE + 31.0
+		draw_rect(Rect2(0, y, 51, 15), Color("0c0c0bd0"))
+		draw_rect(Rect2(0, y, 51, 15), tint, false, 1.0)
+		draw_rect(Rect2(51, y + 4, 3, 7), tint)
+		draw_rect(Rect2(3, y + 3, 45 * level, 9), tint)
+		var status := "EMPTY" if level <= 0 else "%d%%   +%d SPARE" % [ceili(level * 100), player.spare_cells]
+		draw_string(Menu.DISPLAY, Vector2(61, y + 14), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, tint)
 	if Inventory.equipped >= 0:
 		var title := str(Inventory.items[Inventory.equipped].name).to_upper()
 		var width := _box(COUNT - 1).end.x
