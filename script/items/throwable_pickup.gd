@@ -1,6 +1,8 @@
 @abstract
 extends StaticBody3D
 
+signal landed
+
 const PICKUP_LAYER := 4
 const THROW_SPEED := 5.5
 const SURFACE_GAP := 0.025
@@ -61,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	set_physics_process(false)
 	_flight_query = null
 	collision_layer = PICKUP_LAYER
+	landed.emit()
 
 
 @abstract func interact() -> void

@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3 uid="uid://du3r3t22vlk2s"]
+[gd_scene load_steps=6 format=3 uid="uid://du3r3t22vlk2s"]
 
 [ext_resource type="ArrayMesh" uid="uid://dehkpncxajexu" path="res://assets/Key/21929_Key_v1.obj" id="1_px33k"]
 [ext_resource type="Script" uid="uid://3x5xp4gcelhq" path="res://script/items/key.gd" id="2_yk2u2"]
+[ext_resource type="AudioStream" path="res://assets/audio/key_drop.wav" id="3_drop"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brs3p"]
 albedo_color = Color(0.84, 0.58, 0.24, 1)
@@ -26,3 +27,13 @@ mesh = ExtResource("1_px33k")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_yk2u2")
 debug_color = Color(0.64327055, 0.5236604, 0, 0.41960785)
+
+[node name="DropSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_drop")
+volume_db = -6.0
+unit_size = 3.0
+max_db = -4.0
+max_distance = 14.0
+bus = &"Effects"
+
+[connection signal="landed" from="." to="DropSound" method="play"]
