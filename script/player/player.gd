@@ -290,7 +290,7 @@ func _interaction_target() -> Object:
 	var best := TOUCH_KEY_AIM_COS if touch_enabled else KEY_AIM_COS
 	var candidate: KeyPickup
 	for key in get_tree().get_nodes_in_group(&"key_pickups"):
-		if not key.visible or not key.collision_layer:
+		if not key is KeyPickup or not key.visible or not key.collision_layer:
 			continue
 		var offset: Vector3 = key.global_position - origin
 		if offset.length_squared() > INTERACTION_DISTANCE * INTERACTION_DISTANCE:
