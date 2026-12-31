@@ -15,6 +15,7 @@ var _lamp_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 
 func _ready() -> void:
 	_enable_house_collision()
+	_fix_basement_access()
 	_optimize_scene(self)
 	_refresh_lights()
 	_regular_materials.clear()
@@ -36,6 +37,16 @@ func _enable_house_collision() -> void:
 	shell.set_faces(baked_transform * source.get_faces())
 	walls.shape = shell
 	walls.disabled = false
+
+
+func _fix_basement_access() -> void:
+	# The imported convex patio hull fills the stairwell. Its 62-triangle
+	# surface follows the exterior instead and leaves the opening clear.
+	var patio: MeshInstance3D = $Casa/Patio
+	var collider: CollisionShape3D = patio.get_node("StaticBody3D/CollisionShape3D")
+	var surface := ConcavePolygonShape3D.new()
+	surface.set_faces(collider.global_transform.affine_inverse() * patio.global_transform * patio.mesh.get_faces())
+	collider.shape = surface
 
 
 func _process(_delta: float) -> void:

@@ -124,6 +124,13 @@ transform = Transform3D(0.16857642, 0.046978593, 0, -0.046978593, 0.16857642, 0,
 floor_max_angle = 1.7453293
 player_path = NodePath("../../Player")
 
+[node name="BasementStairs" type="StaticBody3D" parent="."]
+
+[node name="WalkableSlope" type="CollisionPolygon3D" parent="BasementStairs"]
+position = Vector3(0, 0, -28.975)
+depth = 1.63
+polygon = PackedVector2Array(6.94, 1.84, 11.86, -1.75, 11.86, -1.86, 6.94, 1.73)
+
 [node name="Doors" type="Node3D" parent="."]
 script = ExtResource("doors")
 
