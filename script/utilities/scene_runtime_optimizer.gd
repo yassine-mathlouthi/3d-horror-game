@@ -2,21 +2,44 @@ extends Node3D
 
 @export var mesh_visibility_range := 90.0
 @export var mesh_visibility_margin := 10.0
-@export var practical_light_energy := 0.75
+@export var practical_light_energy := 1.05
 @export var practical_light_range := 6.0
 @export var max_practical_lights := 14
 @export var key_practical_shadow_count := 0
 
-var _practical_lights_enabled := 0
-var _shadow_casters_enabled := 0
+var _lights: Array[Light3D] = []
+var _last_view := Vector3.INF
 var _regular_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 var _lamp_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 
 
 func _ready() -> void:
 	_optimize_scene(self)
+	_refresh_lights()
 	_regular_materials.clear()
 	_lamp_materials.clear()
+
+
+func _process(_delta: float) -> void:
+	_refresh_lights()
+
+
+func _refresh_lights() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera or camera.global_position.distance_squared_to(_last_view) < 0.25:
+		return
+	_last_view = camera.global_position
+	_lights.sort_custom(_closer_light)
+	for i in _lights.size():
+		_lights[i].visible = i < max_practical_lights
+		_lights[i].shadow_enabled = i < key_practical_shadow_count
+
+
+func _closer_light(a: Light3D, b: Light3D) -> bool:
+	# Prioritize this floor over fixtures directly above or below the camera.
+	var weight := Vector3(1, 2, 1)
+	return ((_last_view - a.global_position) * weight).length_squared() < \
+		((_last_view - b.global_position) * weight).length_squared()
 
 
 func _optimize_scene(node: Node) -> void:
@@ -63,8 +86,8 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 		fixed_material.vertex_color_use_as_albedo = false
 		fixed_material.emission_enabled = is_lamp_surface
 		if is_lamp_surface:
-			fixed_material.emission = Color(1.0, 0.62, 0.24)
-			fixed_material.emission_energy_multiplier = 1.4
+			fixed_material.emission = Color(1.0, 0.78, 0.52)
+			fixed_material.emission_energy_multiplier = 0.55
 		fixed_material.metallic = 0.0
 		fixed_material.roughness = 0.78 if is_lamp_surface else 0.65
 		fixed_material.disable_receive_shadows = false
@@ -74,22 +97,15 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 
 
 func _tune_practical_light(light: Light3D) -> void:
-	if _practical_lights_enabled >= max_practical_lights:
-		light.visible = false
-		return
-
-	_practical_lights_enabled += 1
-	light.visible = true
-	light.light_color = Color(1.0, 0.72, 0.38)
+	_lights.append(light)
+	light.visible = false
+	light.light_color = Color(1.0, 0.81, 0.61)
 	light.light_energy = practical_light_energy
 	light.light_indirect_energy = 0.2
-	light.shadow_enabled = _shadow_casters_enabled < key_practical_shadow_count
-	if light.shadow_enabled:
-		_shadow_casters_enabled += 1
 
 	if light is OmniLight3D:
 		light.omni_range = practical_light_range
-		light.omni_attenuation = 1.65
+		light.omni_attenuation = 1.15
 	elif light is SpotLight3D:
 		light.light_energy = practical_light_energy * 1.15
 		light.spot_range = practical_light_range + 4.0
@@ -99,8 +115,10 @@ func _tune_practical_light(light: Light3D) -> void:
 
 
 func _is_lamp_surface(mesh_instance: MeshInstance3D, material: StandardMaterial3D) -> bool:
-	var label := String(mesh_instance.name).to_lower() + " " + String(material.resource_name).to_lower()
+	var label := String(material.resource_name).to_lower()
 	if material.albedo_texture != null:
 		label += " " + material.albedo_texture.resource_path.to_lower()
 
-	return label.contains("foco") or label.contains("lampara") or label.contains("emisor")
+	return label.contains("foco") or label.contains("emisor") or (
+		mesh_instance.mesh.get_surface_count() == 1 and label.contains("lampara")
+	)
