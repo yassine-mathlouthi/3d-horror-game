@@ -17,6 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="3d-game-fps"
 config/version="0.1.21"
 run/main_scene="res://scenes/pause_menu.tscn"
+run/max_fps.windows=144
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -29,6 +30,11 @@ _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 [debug]
 
 settings/stdout/print_fps=true
+
+[display]
+
+window/vsync/vsync_mode.windows=0
+window/dpi/allow_hidpi.windows=true
 
 [editor_plugins]
 
@@ -108,6 +114,7 @@ pointing/emulate_mouse_from_touch=false
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level.windows=3
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=1024
-textures/vram_compression/import_etc2_astc=true

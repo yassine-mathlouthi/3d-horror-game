@@ -125,6 +125,8 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 
 		var fixed_material := material.duplicate() as StandardMaterial3D
 		cache[material] = fixed_material
+		if OS.has_feature("windows"):
+			fixed_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		fixed_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fixed_material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 		fixed_material.vertex_color_use_as_albedo = false
