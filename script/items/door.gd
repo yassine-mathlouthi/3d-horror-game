@@ -7,6 +7,7 @@ const SWING_TIME := 0.65
 var _audio := AudioStreamPlayer3D.new()
 var is_open := false
 var moving := false
+var required_key := ""
 var _closed_yaw: float
 
 
@@ -19,8 +20,17 @@ func _ready() -> void:
 	add_child(_audio)
 
 
+func use_by_player(actor: CharacterBody3D) -> void:
+	if not required_key.is_empty():
+		if not Inventory.has_item(required_key):
+			_play(LATCH)
+			return
+		required_key = ""
+	interact_from(actor)
+
+
 func interact_from(actor: CharacterBody3D) -> void:
-	if moving:
+	if moving or not required_key.is_empty():
 		return
 	var target := _closed_yaw
 	if not is_open:

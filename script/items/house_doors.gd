@@ -2,6 +2,8 @@ extends Node3D
 
 const Door := preload("res://script/items/door.gd")
 
+@export var locks: Dictionary[StringName, String] = {}
+
 
 func _ready() -> void:
 	var house := $"../NavigationRegion3D/Abandoned_House/Casa"
@@ -26,6 +28,7 @@ func _ready() -> void:
 
 		var door := Door.new()
 		door.name = "Door_" + frame.name
+		door.required_key = locks.get(frame.name, "")
 		var offset := Vector3.RIGHT * panel.size.x * 0.5
 		door.transform = global_transform.affine_inverse() * Transform3D(basis_y, center - basis_y * offset)
 		var collision := CollisionShape3D.new()
