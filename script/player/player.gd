@@ -11,6 +11,10 @@ const FULL_CHARGE := 120.0
 const CELL_CHARGE := 75.0
 var charge := FULL_CHARGE
 var spare_cells := 0
+var hiding := false
+var _previous_layer: int
+var _mount_transform: Transform3D
+@onready var hiding_mask: ColorRect = $CanvasLayer/HidingMask
 
 const JUMP_VELOCITY := 4.5
 const RUN_SPEED := 3.2
@@ -108,7 +112,7 @@ func _warm_up_key() -> void:
 func _equip(view: PackedScene) -> void:
 	if item_tween and item_tween.is_valid():
 		item_tween.kill()
-	if not view or not controls_enabled:
+	if not view or not controls_enabled or hiding:
 		if held_item and controls_enabled:
 			_stow_item()
 		elif held_item:
@@ -189,7 +193,7 @@ func _input(event: InputEvent) -> void:
 
 
 func look(look_delta: Vector2) -> void:
-	if not controls_enabled:
+	if not controls_enabled or hiding:
 		return
 	rotate_y(deg_to_rad(-look_delta.x))
 	visuals.rotate_y(deg_to_rad(look_delta.x))
@@ -206,6 +210,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if not controls_enabled:
 		velocity = Vector3.ZERO
+		return
+	if hiding:
+		endurance.advance(delta, 0.0)
+		key_text.visible = not inventory_open
+		if not inventory_open and Input.is_action_just_pressed("interact"):
+			_leave_wardrobe()
 		return
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -224,6 +234,8 @@ func _physics_process(delta: float) -> void:
 		Inventory.throw_equipped(camera, self)
 	else:
 		_handle_interaction()
+		if hiding:
+			return
 
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
@@ -252,6 +264,43 @@ func _physics_process(delta: float) -> void:
 	var distance := Vector2(motion.x, motion.z).length()
 	endurance.advance(delta, distance if is_running and distance > 0.0001 else 0.0)
 	footsteps.advance(1.02 if is_running else 0.82, -18.0 if is_running else -21.0)
+
+func can_hide() -> bool:
+	if not is_on_floor():
+		return false
+	for hunter in get_tree().get_nodes_in_group(&"hunters"):
+		if hunter.is_physics_processing() and hunter._can_see_player():
+			return false
+	return true
+
+
+func enter_wardrobe(wardrobe: Node3D) -> void:
+	hiding = true
+	velocity = Vector3.ZERO
+	footsteps.audio.stop()
+	FLASH_BY_DEFAULT = false
+	_set_flashlight_visible(false)
+	_equip(null)
+	# Leave the body at its safe entrance point without blocking the hunter.
+	_previous_layer = collision_layer
+	collision_layer = 0
+	_mount_transform = camera_mount.transform
+	camera_mount.global_transform = wardrobe.global_transform * Transform3D(
+		Basis(Vector3.UP, PI), Vector3(0, 1.55, 0.37))
+	hiding_mask.show()
+	key_text.text = "Tap USE to leave" if touch_enabled else "[E]  Leave wardrobe"
+
+
+func _leave_wardrobe() -> void:
+	hiding = false
+	collision_layer = _previous_layer
+	camera_mount.transform = _mount_transform
+	hiding_mask.hide()
+	key_text.hide()
+	if Inventory.equipped >= 0:
+		_equip(Inventory.items[Inventory.equipped].view)
+	get_tree().call_group(&"hunters", &"hear_noise", global_position, 4.0)
+
 
 func _step_noise() -> void:
 	get_tree().call_group(&"hunters", &"hear_noise", global_position, 12.0 if is_running else 3.5)
