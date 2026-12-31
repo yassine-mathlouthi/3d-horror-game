@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://ddwjxf64t3pca"]
 
+[ext_resource type="PackedScene" path="res://scenes/awakening.tscn" id="awakening"]
+
 [ext_resource type="Texture2D" uid="uid://pr2go6uq60pl" path="res://assets/sky/mud_road_puresky_4k.exr" id="1_71j4m"]
 [ext_resource type="PackedScene" uid="uid://bxtj03lwijts6" path="res://scenes/player.tscn" id="5_71j4m"]
 [ext_resource type="PackedScene" uid="uid://du3r3t22vlk2s" path="res://scenes/key.tscn" id="6_i7141"]
@@ -88,7 +90,8 @@ directional_shadow_mode = 1
 directional_shadow_max_distance = 36.0
 
 [node name="Player" parent="." unique_id=1287160351 instance=ExtResource("5_71j4m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.730128, 2.5242803, -13.752009)
+position = Vector3(-3.68, 1.86, -30.52)
+rotation = Vector3(0, 1.570796, 0)
 collision_mask = 1
 
 [node name="HouseAmbience" type="AudioStreamPlayer3D" parent="."]
@@ -217,3 +220,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.986123, -8.168431)
 
 [node name="PatrolPoint08" type="Marker3D" parent="EnemyPatrolPoints" unique_id=913872115 groups=["enemy_patrol_points"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3416524, -4.986123, -9.469477)
+
+[node name="Awakening" parent="." instance=ExtResource("awakening")]
