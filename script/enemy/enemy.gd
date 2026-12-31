@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const Door := preload("res://script/items/door.gd")
+
 ## The three behaviours available to the enemy.
 enum EnemyState {
 	PATROL,
@@ -98,6 +100,10 @@ func _physics_process(delta: float) -> void:
 			_update_search(delta)
 
 	move_and_slide()
+	for i in get_slide_collision_count():
+		var obstacle := get_slide_collision(i).get_collider()
+		if obstacle is Door and not obstacle.is_open:
+			obstacle.interact_from(self)
 	footsteps.advance(0.86, -10.0 if current_state == EnemyState.CHASE else -13.0)
 
 

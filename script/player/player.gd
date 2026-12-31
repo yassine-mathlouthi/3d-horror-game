@@ -2,6 +2,9 @@ extends CharacterBody3D
 
 signal jumpscare_started
 
+const Door := preload("res://script/items/door.gd")
+var touch_enabled := false
+
 const JUMP_VELOCITY := 4.5
 const RUN_SPEED := 3.2
 const WALKING_SPEED := 1.8
@@ -189,7 +192,14 @@ func _handle_interaction() -> void:
 		key_text.hide()
 		return
 
-	if collider.has_method("interact"):
+	if collider is Door:
+		key_text.visible = not collider.moving
+		var action := "Close door" if collider.is_open else "Open door"
+		key_text.text = ("Tap USE  " if touch_enabled else "[E]  ") + action
+		if Input.is_action_just_pressed("interact"):
+			collider.interact_from(self)
+	elif collider.has_method("interact"):
+		key_text.text = "Tap USE to interact" if touch_enabled else "[E]  Interact"
 		key_text.show()
 		if Input.is_action_just_pressed("interact"):
 			collider.interact()

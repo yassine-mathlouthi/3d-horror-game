@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://script/player/mobile_hud.gd" id="6_qfnet"]
 [ext_resource type="PackedScene" uid="uid://c3hcwrq4gs03t" path="res://scenes/item_list.tscn" id="7_4mrxx"]
 [ext_resource type="Script" path="res://script/inventory/quick_slots.gd" id="quick_slots"]
+[ext_resource type="Script" path="res://script/items/house_doors.gd" id="doors"]
 [ext_resource type="PackedScene" uid="uid://bvrfbfh5lh5qv" path="res://scenes/enemy.tscn" id="7_7r4gi"]
 [ext_resource type="PackedScene" uid="uid://cda61aij20use" path="res://scenes/abandoned_house.scn" id="7_i7141"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
@@ -122,6 +123,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -93.71003, 0)
 transform = Transform3D(0.16857642, 0.046978593, 0, -0.046978593, 0.16857642, 0, 0, 0, 0.175, 0.6763754, 10.18467, 0)
 floor_max_angle = 1.7453293
 player_path = NodePath("../../Player")
+
+[node name="Doors" type="Node3D" parent="."]
+script = ExtResource("doors")
 
 [node name="EnemyPatrolPoints" type="Node3D" parent="." unique_id=997512508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7691197, 0)
