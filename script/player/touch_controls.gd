@@ -3,7 +3,10 @@ extends Control
 signal look_requested(delta: Vector2)
 
 const FONT := preload("res://assets/ui/pause/BebasNeue-Regular.ttf")
-const ACTIONS := {"menu": "II", "Inventory": "BAG", "flash": "LIGHT", "interact": "USE", "jump": "JUMP", "run": "RUN"}
+const ACTIONS := {
+	"menu": "II", "Inventory": "BAG", "flash": "LIGHT", "throw_item": "THROW",
+	"interact": "USE", "jump": "JUMP", "run": "RUN",
+}
 const MOVE := ["left", "right", "forward", "back"]
 const RADIUS := 24.0
 const STICK := 44.0
@@ -18,6 +21,7 @@ var quick_slots: Control
 func _ready() -> void:
 	resized.connect(_layout)
 	visibility_changed.connect(_release_all)
+	Inventory.equipped_changed.connect(_update_throw_button)
 	_layout()
 
 
@@ -34,6 +38,14 @@ func _layout() -> void:
 		"jump": extent - Vector2(42, 59),
 		"run": extent - Vector2(132, 48),
 	}
+	_update_throw_button(null)
+
+
+func _update_throw_button(_view: PackedScene) -> void:
+	if Inventory.equipped >= 0 and is_instance_valid(Inventory.items[Inventory.equipped].pickup):
+		centers["throw_item"] = centers["flash"] - Vector2(62, 6)
+	else:
+		centers.erase("throw_item")
 	queue_redraw()
 
 
