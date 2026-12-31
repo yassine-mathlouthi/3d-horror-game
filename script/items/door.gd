@@ -8,6 +8,7 @@ var _audio := AudioStreamPlayer3D.new()
 var is_open := false
 var moving := false
 var required_key := ""
+var blocked_prompt := ""
 var _closed_yaw: float
 
 
@@ -30,7 +31,7 @@ func use_by_player(actor: CharacterBody3D) -> void:
 
 
 func interact_from(actor: CharacterBody3D) -> void:
-	if moving or not required_key.is_empty():
+	if moving or not required_key.is_empty() or not blocked_prompt.is_empty():
 		return
 	var target := _closed_yaw
 	if not is_open:
