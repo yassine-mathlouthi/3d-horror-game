@@ -2,8 +2,8 @@ extends Node3D
 
 @export var mesh_visibility_range := 90.0
 @export var mesh_visibility_margin := 10.0
-@export var practical_light_energy := 1.05
-@export var practical_light_range := 6.0
+@export var practical_light_energy := 0.68
+@export var practical_light_range := 4.6
 @export var max_practical_lights := 14
 @export var key_practical_shadow_count := 0
 
@@ -87,7 +87,7 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 		fixed_material.emission_enabled = is_lamp_surface
 		if is_lamp_surface:
 			fixed_material.emission = Color(1.0, 0.78, 0.52)
-			fixed_material.emission_energy_multiplier = 0.55
+			fixed_material.emission_energy_multiplier = 0.4
 		fixed_material.metallic = 0.0
 		fixed_material.roughness = 0.78 if is_lamp_surface else 0.65
 		fixed_material.disable_receive_shadows = false
@@ -99,7 +99,7 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 func _tune_practical_light(light: Light3D) -> void:
 	_lights.append(light)
 	light.visible = false
-	light.light_color = Color(1.0, 0.81, 0.61)
+	light.light_color = Color(1.0, 0.76, 0.56)
 	light.light_energy = practical_light_energy
 	light.light_indirect_energy = 0.2
 
@@ -108,7 +108,7 @@ func _tune_practical_light(light: Light3D) -> void:
 		light.omni_attenuation = 1.15
 	elif light is SpotLight3D:
 		light.light_energy = practical_light_energy * 1.15
-		light.spot_range = practical_light_range + 4.0
+		light.spot_range = practical_light_range + 1.5
 		light.spot_attenuation = 1.15
 		light.spot_angle = clamp(light.spot_angle, 38.0, 70.0)
 		light.spot_angle_attenuation = 1.25
