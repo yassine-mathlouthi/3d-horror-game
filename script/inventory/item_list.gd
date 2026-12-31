@@ -1,8 +1,7 @@
 extends CanvasLayer
 
 const Menu := preload("res://script/menu_frame.gd")
-const SLOT_COUNT := 12
-const SLOT_SIZE := Vector2(112, 92)
+const SLOT_SIZE := Vector2(96, 84)
 
 @onready var grid: GridContainer = $Root/InventoryPanel/Margin/VBox/Grid
 @onready var panel: PanelContainer = $Root/InventoryPanel
@@ -20,9 +19,9 @@ func _ready() -> void:
 
 
 func _fit_panel() -> void:
-	var bounds: Vector2 = $Root.size * 0.77
+	var bounds: Vector2 = $Root.size * 0.85
 	panel.pivot_offset = panel.size * 0.5
-	panel.scale = Vector2.ONE * minf(bounds.x / panel.size.x, bounds.y / panel.size.y)
+	panel.scale = Vector2.ONE * minf(bounds.x / panel.size.x, bounds.y / maxf(550.0, panel.size.y))
 
 
 func _input(event: InputEvent) -> void:
@@ -49,41 +48,25 @@ func update_inventory() -> void:
 		grid.remove_child(child)
 		child.queue_free()
 
-	var count := Inventory.items.size()
-	%Count.text = "ITEMS   /   %02d" % count
-	for index in maxi(SLOT_COUNT, count):
-		var slot := _create_slot(index, index < count)
-		grid.add_child(slot)
-		if index < count:
-			_add_item(slot, Inventory.items[index])
+	%Empty.visible = Inventory.items.is_empty()
+	grid.visible = not Inventory.items.is_empty()
+	for item in Inventory.items:
+		grid.add_child(_create_slot(item))
 	panel.reset_size.call_deferred()
 
 
-func _create_slot(index: int, occupied: bool) -> PanelContainer:
+func _create_slot(item: Dictionary) -> PanelContainer:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("281715") if occupied else Color("101517")
-	style.border_color = Menu.SIGNAL if occupied else Color("303739")
-	style.set_border_width_all(1)
-	if occupied:
-		style.border_width_left = 3
+	style.bg_color = Color("15191b")
+	style.border_color = Menu.SIGNAL
+	style.border_width_bottom = 1
 	style.set_content_margin_all(6)
 
 	var slot := PanelContainer.new()
 	slot.custom_minimum_size = SLOT_SIZE
 	slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	slot.add_theme_stylebox_override("panel", style)
 
-	var number := Label.new()
-	number.text = "%02d" % (index + 1)
-	number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	number.add_theme_font_size_override("font_size", 12)
-	number.add_theme_color_override("font_color", Menu.SIGNAL if occupied else Color("687273"))
-	slot.add_child(number)
-	return slot
-
-
-func _add_item(slot: PanelContainer, item: Dictionary) -> void:
 	var content := VBoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	slot.add_child(content)
@@ -104,3 +87,4 @@ func _add_item(slot: PanelContainer, item: Dictionary) -> void:
 	label.add_theme_font_size_override("font_size", 22)
 	label.add_theme_color_override("font_color", Menu.PAPER)
 	content.add_child(label)
+	return slot

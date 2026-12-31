@@ -5,11 +5,11 @@
 [ext_resource type="FontFile" path="res://assets/ui/pause/BebasNeue-Regular.ttf" id="display"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay"]
-bg_color = Color(0.01, 0.018, 0.022, 0.74)
+bg_color = Color(0.01, 0.018, 0.022, 0.38)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.025, 0.033, 0.038, 0.97)
-border_width_top = 3
+bg_color = Color(0.025, 0.033, 0.038, 0.9)
+border_width_top = 1
 border_color = Color(1, 0.286, 0.231, 1)
 shadow_size = 18
 
@@ -35,17 +35,17 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_overlay")
 
 [node name="InventoryPanel" type="PanelContainer" parent="Root"]
-custom_minimum_size = Vector2(560, 410)
+custom_minimum_size = Vector2(340, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -205.0
-offset_right = 280.0
-offset_bottom = 205.0
+offset_left = -170.0
+offset_top = 0.0
+offset_right = 170.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -61,31 +61,31 @@ theme_override_constants/margin_bottom = 18
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Header" type="HBoxContainer" parent="Root/InventoryPanel/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/InventoryPanel/Margin/VBox"]
 layout_mode = 2
-
-[node name="Title" type="Label" parent="Root/InventoryPanel/Margin/VBox/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("display")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(0.933, 0.918, 0.882, 1)
 text = "INVENTORY"
+horizontal_alignment = 1
 
-[node name="Count" type="Label" parent="Root/InventoryPanel/Margin/VBox/Header"]
+[node name="Empty" type="Label" parent="Root/InventoryPanel/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.286, 0.231, 1)
+theme_override_colors/font_color = Color(0.635, 0.659, 0.655, 1)
+text = "Empty"
+horizontal_alignment = 1
 
 [node name="Grid" type="GridContainer" parent="Root/InventoryPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
-columns = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
 
 [node name="Hint" type="Label" parent="Root/InventoryPanel/Margin/VBox"]
 modulate = Color(0.635, 0.659, 0.655, 1)
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "TAB  /  ESC     CLOSE"
 horizontal_alignment = 1
