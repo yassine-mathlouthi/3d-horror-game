@@ -1,5 +1,10 @@
 extends AnimatableBody3D
 
+const CREAK := preload("res://assets/audio/doors/creak.ogg")
+const LATCH := preload("res://assets/audio/doors/latch.ogg")
+const SWING_TIME := 0.65
+
+var _audio := AudioStreamPlayer3D.new()
 var is_open := false
 var moving := false
 var _closed_yaw: float
@@ -7,6 +12,11 @@ var _closed_yaw: float
 
 func _ready() -> void:
 	_closed_yaw = rotation.y
+	_audio.bus = &"Effects"
+	_audio.unit_size = 2.0
+	_audio.max_distance = 14.0
+	_audio.max_db = -9.0
+	add_child(_audio)
 
 
 func interact_from(actor: CharacterBody3D) -> void:
@@ -21,10 +31,22 @@ func interact_from(actor: CharacterBody3D) -> void:
 	moving = true
 	var swing := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	swing.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	swing.tween_property(self, "rotation:y", target, 0.65)
+	swing.tween_property(self, "rotation:y", target, SWING_TIME)
+	if is_open:
+		# The latch impact occurs 80 ms into the recording.
+		swing.parallel().tween_callback(_play.bind(LATCH)).set_delay(SWING_TIME - 0.08)
+	else:
+		_play(CREAK)
 	await swing.finished
 	is_open = not is_open
 	moving = false
+
+
+func _play(sound: AudioStream) -> void:
+	_audio.stream = sound
+	_audio.volume_db = -13.0 if sound == CREAK else -10.0
+	_audio.pitch_scale = randf_range(0.96, 1.03)
+	_audio.play()
 
 
 func _threshold_occupied() -> bool:
