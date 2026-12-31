@@ -151,7 +151,7 @@ polygon = PackedVector2Array(4.9, 5.41, 7.76, 5.41, 7.76, 5.13, 4.9, 5.13)
 [node name="Doors" type="Node3D" parent="."]
 script = ExtResource("doors")
 locks = Dictionary[StringName, String]({
-&"Marco_P_001": "Basement Key",
+&"Marco_P_005": "Basement Key",
 &"Marco_P": "Upstairs Key"
 })
 
