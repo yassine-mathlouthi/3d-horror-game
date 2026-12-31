@@ -16,6 +16,7 @@ var stick_center: Vector2
 var direction := Vector2.ZERO
 var ui_scale := 1.0
 var quick_slots: Control
+var guide: Control
 
 
 func _ready() -> void:
@@ -84,6 +85,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _press(index: int, point: Vector2) -> void:
+	if guide and guide.try_tap(point * ui_scale):
+		return
 	if quick_slots and quick_slots.try_tap(point * ui_scale):
 		return
 	for action in centers:

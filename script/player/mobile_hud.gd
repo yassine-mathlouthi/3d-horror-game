@@ -15,6 +15,7 @@ func _setup_controls() -> void:
 	var controls := load("res://scenes/touch_controllers.tscn").instantiate() as Control
 	controls.look_requested.connect(player.look)
 	controls.quick_slots = $"../QuickSlots/Slots"
+	controls.guide = player.get_node("CanvasLayer/ControlGuide")
 	player.jumpscare_started.connect(hide)
 	inventory.visibility_changed.connect(func(): visible = not inventory.visible and player.controls_enabled)
 	player.touch_enabled = true
