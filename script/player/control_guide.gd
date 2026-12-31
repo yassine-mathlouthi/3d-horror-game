@@ -20,6 +20,7 @@ const COMMANDS := {
 @onready var player = $"../.."
 var hints: Array = []
 var expanded := false
+var dismissed := false
 var seen_key := false
 var low_power := false
 var expiry: Timer
@@ -40,6 +41,8 @@ func _clear_hints() -> void:
 
 
 func remind(commands: Array, seconds := 6.0) -> void:
+	if dismissed:
+		return
 	hints = commands
 	expiry.start(seconds)
 	queue_redraw()
@@ -60,38 +63,65 @@ func _battery_changed() -> void:
 
 func _process(_delta: float) -> void:
 	visible = player.controls_enabled and not player.inventory_open and not Transition.visible
-	var held: bool = Input.is_key_pressed(KEY_H) and not player.touch_enabled
-	if held != expanded:
-		expanded = held
-		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or not event is InputEventKey:
+		return
+	if event.keycode == KEY_H and event.pressed and not event.echo:
+		_toggle()
+		get_viewport().set_input_as_handled()
+
+
+func _toggle() -> void:
+	expanded = not expanded and hints.is_empty()
+	# Once manually closed, new tutorial events must not reopen the panel.
+	dismissed = true
+	expiry.stop()
+	_clear_hints()
+
+
+func try_tap(point: Vector2) -> bool:
+	if not visible or not _touch_button().has_point(point):
+		return false
+	_toggle()
+	return true
+
+
+func _touch_button() -> Rect2:
+	return Rect2(4, 36, 44, 44)
 
 
 func _draw() -> void:
 	var touch: bool = player.touch_enabled
 	var rows := COMMANDS.keys() if expanded else hints
-	if touch and rows.is_empty():
-		return
-	var factor := clampf(minf(size.x / 960.0, size.y / 640.0), 0.78, 1.65)
-	var origin := Vector2(12, 44)
 	if touch:
-		# Stay clear of quick slots above and the movement stick below.
-		origin.y = size.y * 0.34
-		factor = minf(factor, size.y / 490.0)
+		var button := _touch_button()
+		draw_circle(button.get_center(), 13, Color("080908aa"))
+		draw_string(Menu.DISPLAY, button.position + Vector2(0, 28), "?" if rows.is_empty() else "×",
+			HORIZONTAL_ALIGNMENT_CENTER, button.size.x, 18, Menu.PAPER)
+	if rows.is_empty() and (touch or dismissed):
+		return
+	var factor := clampf(size.y / 900.0, 1.0, 1.25)
+	var origin := Vector2(12, 38)
+	if touch:
+		origin.y = 78.0
+		factor = minf(factor, (size.y - 78.0) / 295.0)
 	draw_set_transform(origin, 0, Vector2.ONE * factor)
-	var width := 250.0 if not rows.is_empty() else 145.0
-	var height := 12.0 + rows.size() * 25.0 + (0.0 if touch else 24.0)
-	draw_rect(Rect2(0, 0, width, height), Color(0.025, 0.023, 0.021, 0.8 if expanded else 0.62))
-	draw_rect(Rect2(0, 0, 2, height), Menu.SIGNAL)
-	var y := 6.0
+	var width := 162.0 if not rows.is_empty() else 64.0
+	var height := 6.0 + rows.size() * 15.0 + (0.0 if touch else 15.0)
+	draw_rect(Rect2(0, 0, width, height), Color(0.02, 0.02, 0.02, 0.65))
+	var y := 14.0
 	if not touch:
-		draw_string(Menu.DISPLAY, Vector2(13, y + 17), "CONTROLS" if expanded else "HOLD  H  /  CONTROLS",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Menu.PAPER if expanded else Menu.MUTED)
-		y += 24.0
+		draw_string(Menu.DISPLAY, Vector2(7, y), "H   /   KEYS" if rows.is_empty() else "H   /   HIDE",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Menu.MUTED)
+		y += 15.0
 	for id in rows:
 		var command: Array = COMMANDS[id]
-		draw_rect(Rect2(12, y + 2, 62, 21), Color(0.85, 0.82, 0.74, 0.14))
-		draw_string(ThemeDB.fallback_font, Vector2(12, y + 17), command[1 if touch else 0],
-			HORIZONTAL_ALIGNMENT_CENTER, 62, 13, Menu.PAPER)
-		draw_string(ThemeDB.fallback_font, Vector2(84, y + 17), command[2],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Menu.PAPER)
-		y += 25.0
+		var binding: String = command[1 if touch else 0]
+		if binding.is_empty():
+			continue
+		draw_string(Menu.DISPLAY, Vector2(7, y), binding, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Menu.PAPER)
+		draw_string(ThemeDB.fallback_font, Vector2(49, y), command[2],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Menu.PAPER)
+		y += 15.0
