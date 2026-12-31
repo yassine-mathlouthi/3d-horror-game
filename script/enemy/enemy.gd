@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _try_catch_player() -> bool:
-	if has_caught_player or player == null:
+	if has_caught_player or player == null or player.hiding:
 		return has_caught_player
 
 	var flat_offset := player.global_position - global_position
@@ -190,7 +190,7 @@ func _update_player_detection(delta: float) -> void:
 
 
 func _can_see_player() -> bool:
-	if player == null:
+	if player == null or player.hiding:
 		return false
 
 	var to_player := player.global_position - global_position
