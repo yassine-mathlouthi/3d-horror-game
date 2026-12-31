@@ -1,13 +1,13 @@
 # 3D Horror Game
 
-![Godot 4.5](https://img.shields.io/badge/Godot-4.5-478CBF?style=for-the-badge&logo=godot-engine&logoColor=white)
+![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478CBF?style=for-the-badge&logo=godot-engine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-Game%20Logic-355570?style=for-the-badge&logo=godot-engine&logoColor=white)
 ![Renderer](https://img.shields.io/badge/Renderer-OpenGL%20Compatibility-222222?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Desktop%20%7C%20Android-2E7D32?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In%20Development-B8860B?style=for-the-badge)
 ![Version](https://img.shields.io/badge/Version-v0.1.21-1565C0?style=for-the-badge)
 
-A first-person 3D horror exploration game built with **Godot Engine 4.5**. Explore an abandoned house, collect items, move through dark rooms, and survive a tense atmosphere inspired by slow-paced horror games like **Granny**.
+A first-person 3D horror exploration game built with **Godot Engine 4.7.2**. Explore an abandoned house, collect items, move through dark rooms, and survive a tense atmosphere inspired by slow-paced horror games like **Granny**.
 
 The project focuses on first-person exploration, item interaction, mobile controls, atmospheric lighting, and an optimized Godot 3D scene setup.
 
@@ -22,7 +22,7 @@ The project focuses on first-person exploration, item interaction, mobile contro
 - **Grid inventory UI** with item boxes, icons, empty slots, and a dark horror-style overlay.
 - **Detailed abandoned house environment** with rooms, props, lights, and collision.
 - **Atmospheric rendering** using fog, dark lighting, and a panoramic sky.
-- **Mobile-ready input** using a virtual joystick addon.
+- **Mobile-only touch controls** for movement, camera look and gameplay actions.
 - **Animated player character** using a Mixamo rig and animation player.
 - **AZERTY/QWERTY-friendly controls** configured in Godot input actions.
 
@@ -54,7 +54,7 @@ The project focuses on first-person exploration, item interaction, mobile contro
 |---|---|
 | Project version | v0.1.21 |
 | Project status | In development |
-| Godot version | Godot Engine 4.5 |
+| Godot version | Godot Engine 4.7.2 |
 | Language | GDScript |
 | Renderer | OpenGL Compatibility |
 | Main scene | `scenes/world.tscn` |
@@ -78,10 +78,10 @@ When changes are pushed to `main`, the **Bump Version** workflow automatically i
 
 | Technology | Purpose |
 |---|---|
-| [Godot Engine 4.5](https://godotengine.org/) | Game engine |
+| [Godot Engine 4.7.2](https://godotengine.org/) | Game engine |
 | GDScript | Gameplay scripting |
 | OpenGL Compatibility Renderer | Desktop and mobile rendering support |
-| [Virtual Joystick Godot Addon](https://github.com/MarcoFazioRandom/Virtual-Joystick-Godot) | Touchscreen movement controls |
+| [Virtual Joystick Godot Addon](https://github.com/MarcoFazioRandom/Virtual-Joystick-Godot) | Legacy joystick assets |
 | Mixamo | Player character rig and animations |
 
 ---
@@ -136,7 +136,7 @@ Main files:
 
 ### Prerequisites
 
-- **Godot Engine 4.5** from [godotengine.org](https://godotengine.org/download)
+- **Godot Engine 4.7.2** from [godotengine.org](https://godotengine.org/download)
 
 No npm, Python, Unity, Unreal, or external build tools are required.
 
@@ -149,7 +149,7 @@ cd 3d-horror-game
 
 ### Open In Godot
 
-1. Launch **Godot Engine 4.5**.
+1. Launch **Godot Engine 4.7.2**.
 2. Click **Import** in the Project Manager.
 3. Select the project folder.
 4. Choose `project.godot`.
@@ -158,7 +158,21 @@ cd 3d-horror-game
 ### Run The Game
 
 1. Press **F5** in the Godot editor.
-2. Godot will load the main scene: `scenes/world.tscn`.
+2. Select **Start Game** to load `scenes/world.tscn`.
+
+### Export builds
+
+Install the matching Godot export templates. For Android, configure the Android SDK and JDK in Editor Settings. From the repository root:
+
+```sh
+mkdir -p builds/web builds/android
+godot --headless --import
+godot --headless --export-release "Windows Desktop" ./3d-game-fps.exe
+godot --headless --export-debug Android ./builds/android/3d-game-fps-debug.apk
+godot --headless --export-release Web ./builds/web/index.html
+```
+
+Keep the Windows `.pck` beside the `.exe`. Serve `builds/web` over HTTP. The Android debug APK targets ARM64. Build outputs are ignored by Git.
 
 ---
 
@@ -175,14 +189,16 @@ cd 3d-horror-game
 | Run | Hold `Shift` |
 | Jump | `Space` |
 | Interact | `E` |
-| Open inventory | Configured as `Inventory` input action |
+| Open / close inventory | `Tab` |
+| Pause / back | `Esc` |
+| Flashlight | `F` |
 | Look around | Mouse movement |
 
 The mouse is captured automatically when the game starts.
 
 ### Mobile
 
-The project includes a virtual joystick addon for touchscreen movement. Mobile support is currently focused on Android-style touch controls.
+On mobile, move with the left stick and drag elsewhere to look. Hold **RUN** to sprint. Tap **JUMP**, **USE**, **LIGHT**, **BAG**, or **II** to jump, interact, toggle the flashlight, open inventory, or pause. Tap the inventory to close it. Desktop builds keep the touch HUD hidden, including on touchscreen laptops.
 
 ---
 

@@ -4,3 +4,8 @@
 .docs
 /env
 .env
+/3d-game-fps.exe
+/3d-game-fps.console.exe
+/3d-game-fps.pck
+/builds/*
+!/builds/.gdignore
