@@ -1,34 +1,17 @@
-[gd_scene load_steps=6 format=3 uid="uid://c3hcwrq4gs03t"]
+[gd_scene load_steps=5 format=3 uid="uid://c3hcwrq4gs03t"]
 
 [ext_resource type="Script" uid="uid://cdxegdb0bm2ik" path="res://script/inventory/item_list.gd" id="1_37alu"]
 
+[ext_resource type="FontFile" path="res://assets/ui/pause/BebasNeue-Regular.ttf" id="display"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay"]
-bg_color = Color(0, 0, 0, 0.42)
+bg_color = Color(0.01, 0.018, 0.022, 0.74)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.03529412, 0.03137255, 0.02745098, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.35, 0.22, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.65)
+bg_color = Color(0.025, 0.033, 0.038, 0.97)
+border_width_top = 3
+border_color = Color(1, 0.286, 0.231, 1)
 shadow_size = 18
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
-bg_color = Color(0.12, 0.085, 0.045, 0.85)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
-[sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 22
-font_color = Color(0.92, 0.8, 0.58, 1)
 
 [node name="ItemList" type="CanvasLayer"]
 script = ExtResource("1_37alu")
@@ -78,21 +61,21 @@ theme_override_constants/margin_bottom = 18
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Header" type="PanelContainer" parent="Root/InventoryPanel/Margin/VBox"]
+[node name="Header" type="HBoxContainer" parent="Root/InventoryPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_header")
 
-[node name="HeaderMargin" type="MarginContainer" parent="Root/InventoryPanel/Margin/VBox/Header"]
+[node name="Title" type="Label" parent="Root/InventoryPanel/Margin/VBox/Header"]
 layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 8
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("display")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.933, 0.918, 0.882, 1)
+text = "INVENTORY"
 
-[node name="Title" type="Label" parent="Root/InventoryPanel/Margin/VBox/Header/HeaderMargin"]
+[node name="Count" type="Label" parent="Root/InventoryPanel/Margin/VBox/Header"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Inventory"
-label_settings = SubResource("LabelSettings_title")
+theme_override_colors/font_color = Color(1, 0.286, 0.231, 1)
 
 [node name="Grid" type="GridContainer" parent="Root/InventoryPanel/Margin/VBox"]
 layout_mode = 2
@@ -102,7 +85,7 @@ theme_override_constants/v_separation = 12
 columns = 4
 
 [node name="Hint" type="Label" parent="Root/InventoryPanel/Margin/VBox"]
-modulate = Color(0.65, 0.58, 0.48, 1)
+modulate = Color(0.635, 0.659, 0.655, 1)
 layout_mode = 2
-text = "Tab  /  Esc    Close inventory"
+text = "TAB  /  ESC     CLOSE"
 horizontal_alignment = 1
