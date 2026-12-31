@@ -60,6 +60,8 @@ func _ready() -> void:
 	camera.cull_mask &= ~FIRST_PERSON_HIDDEN_LAYER
 	_set_flashlight_visible(FLASH_BY_DEFAULT)
 	# Compile the lit material variants while the loading screen is opaque.
+	if Transition.visible:
+		_warm_up_key()
 	if Transition.visible and not FLASH_BY_DEFAULT:
 		flashlight.show()
 		RenderingServer.frame_post_draw.connect(flashlight.hide, CONNECT_ONE_SHOT)
@@ -67,6 +69,20 @@ func _ready() -> void:
 	key_text.hide()
 	fps_refresh.timeout.connect(_refresh_fps)
 	set_fps_visible(true)
+
+
+func _warm_up_key() -> void:
+	# Use the two frames already reserved by Transition before the world fades in.
+	_prepare_item(preload("res://scenes/held_key.tscn"))
+	var key := item_model as MeshInstance3D
+	await RenderingServer.frame_post_draw
+	if held_item or key != item_model:
+		return
+	key.material_override = fade_material
+	await RenderingServer.frame_post_draw
+	if not held_item and key == item_model:
+		key.hide()
+		key.material_override = null
 
 
 func _equip(view: PackedScene) -> void:
