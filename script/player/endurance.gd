@@ -19,6 +19,9 @@ var remaining := 1.0
 var exhausted := false
 var _delay := 0.0
 var _heartbeat_gain := 0.0
+var _stress := 0.0
+@onready var hunter := get_node_or_null("../../../NavigationRegion3D/enemy") as CharacterBody3D
+@onready var actor: CharacterBody3D = $"../.."
 @onready var heartbeat: AudioStreamPlayer = $Heartbeat
 
 
@@ -37,8 +40,7 @@ func advance(delta: float, sprint_metres: float) -> void:
 		if remaining == 0.0:
 			exhausted = true
 	elif remaining == 1.0:
-		if heartbeat.playing:
-			_update_heartbeat(delta)
+		_update_heartbeat(delta)
 		return
 	elif _delay > 0.0:
 		_delay -= delta
@@ -54,18 +56,24 @@ func advance(delta: float, sprint_metres: float) -> void:
 
 func _update_heartbeat(delta: float) -> void:
 	var threshold := red_percent * 0.01
-	var low := remaining <= threshold
-	var duration := heartbeat_fade_in if low else heartbeat_fade_out
-	_heartbeat_gain = move_toward(_heartbeat_gain, 1.0 if low else 0.0, delta / duration)
+	var proximity := 0.0
+	if is_instance_valid(hunter) and hunter.is_physics_processing():
+		var offset := hunter.global_position - actor.global_position
+		offset.y *= 1.6
+		proximity = 1.0 - smoothstep(2.0, 12.0, offset.length())
+	var fatigue := maxf(0.0, 1.0 - remaining / threshold)
+	var target := maxf(proximity, 1.0 if remaining <= threshold else 0.0)
+	var duration := heartbeat_fade_in if target > _heartbeat_gain else heartbeat_fade_out
+	_heartbeat_gain = move_toward(_heartbeat_gain, target, delta / duration)
+	_stress = move_toward(_stress, 1.0 - (1.0 - fatigue) * (1.0 - proximity), delta / duration)
 	if _heartbeat_gain == 0.0:
 		if heartbeat.playing:
 			heartbeat.stop()
 		return
 
-	var stress := maxf(0.0, 1.0 - remaining / threshold)
 	# The loop averages 111 BPM; rise from 94 to 140 under strain.
-	heartbeat.pitch_scale = lerpf(0.85, 1.26, stress)
-	var peak := db_to_linear(heartbeat_db - 4.0 * (1.0 - stress))
+	heartbeat.pitch_scale = lerpf(0.85, 1.26, _stress)
+	var peak := db_to_linear(heartbeat_db - 4.0 * (1.0 - _stress))
 	heartbeat.volume_linear = peak * smoothstep(0.0, 1.0, _heartbeat_gain)
 	if not heartbeat.playing:
 		heartbeat.play()
