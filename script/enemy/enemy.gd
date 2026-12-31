@@ -60,6 +60,7 @@ var random := RandomNumberGenerator.new()
 
 
 var has_caught_player := false
+var watch_remaining := 0.0
 
 
 
@@ -91,10 +92,32 @@ func investigate_doorway(point: Vector3) -> void:
 	set_physics_process(true)
 
 
+func try_watch(duration: float) -> bool:
+	if not is_physics_processing() or has_caught_player or player.hiding or not is_on_floor():
+		return false
+	var distance := global_position.distance_to(player.global_position)
+	if distance < 4.0 or distance > 13.0 or not _has_clear_line_to_player(0.7):
+		return false
+	watch_remaining = duration
+	footsteps.audio.stop()
+	_stop_horizontal_movement()
+	animation_tree.active = false
+	imported_animation_player.pause()
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	if _try_catch_player():
 		return
+	if watch_remaining > 0:
+		watch_remaining = maxf(0.0, watch_remaining - delta)
+		if watch_remaining > 0 and not player.hiding and global_position.distance_to(player.global_position) > 2.5 and _has_clear_line_to_player(0.7):
+			_turn_toward_direction(global_position.direction_to(player.global_position), delta)
+			move_and_slide()
+			return
+		watch_remaining = 0.0
+		animation_tree.active = true
 
 	_update_player_detection(delta)
 
