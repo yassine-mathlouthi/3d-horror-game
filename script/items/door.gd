@@ -1,5 +1,7 @@
 extends AnimatableBody3D
 
+signal unlocked
+
 const CREAK := preload("res://assets/audio/doors/creak.ogg")
 const LATCH := preload("res://assets/audio/doors/latch.ogg")
 const SWING_TIME := 0.65
@@ -29,7 +31,19 @@ func use_by_player(actor: CharacterBody3D) -> void:
 			_play(LATCH)
 			return
 		required_key = ""
+		unlocked.emit()
 	interact_from(actor)
+
+
+func close_unseen(actor: CharacterBody3D) -> bool:
+	if moving or not is_open or _threshold_occupied():
+		return false
+	# Leave the entire arc clear, including the hinge side of the door.
+	for body in get_tree().get_nodes_in_group(&"hunters") + [actor]:
+		if global_position.distance_to(body.global_position) < 1.85:
+			return false
+	interact_from(actor)
+	return moving
 
 
 func interact_from(actor: CharacterBody3D) -> void:
