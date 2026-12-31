@@ -6,6 +6,11 @@ const Door := preload("res://script/items/door.gd")
 const KeyPickup := preload("res://script/items/key.gd")
 var touch_enabled := false
 var has_flashlight := true
+signal battery_changed
+const FULL_CHARGE := 120.0
+const CELL_CHARGE := 75.0
+var charge := FULL_CHARGE
+var spare_cells := 0
 
 const JUMP_VELOCITY := 4.5
 const RUN_SPEED := 3.2
@@ -204,6 +209,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	if has_flashlight and FLASH_BY_DEFAULT:
+		_drain_battery(delta)
 
 	if inventory_open:
 		endurance.advance(delta, 0.0)
@@ -221,7 +228,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		
-	if has_flashlight and Input.is_action_just_pressed("flash"):
+	if has_flashlight and charge > 0.0 and Input.is_action_just_pressed("flash"):
 		FLASH_BY_DEFAULT = !FLASH_BY_DEFAULT
 		_set_flashlight_visible(FLASH_BY_DEFAULT)
 		
@@ -248,6 +255,30 @@ func _physics_process(delta: float) -> void:
 
 func _step_noise() -> void:
 	get_tree().call_group(&"hunters", &"hear_noise", global_position, 12.0 if is_running else 3.5)
+
+
+func collect_cell() -> void:
+	if charge <= 0.0:
+		charge = CELL_CHARGE
+		FLASH_BY_DEFAULT = true
+		_set_flashlight_visible(true)
+	else:
+		spare_cells += 1
+	battery_changed.emit()
+
+
+func _drain_battery(delta: float) -> void:
+	var previous := ceili(charge)
+	charge = maxf(0.0, charge - delta)
+	if charge == 0.0:
+		if spare_cells > 0:
+			spare_cells -= 1
+			charge = CELL_CHARGE
+		else:
+			FLASH_BY_DEFAULT = false
+			_set_flashlight_visible(false)
+	if ceili(charge) != previous:
+		battery_changed.emit()
 
 
 func start_jumpscare(enemy: Node3D) -> void:
@@ -298,7 +329,7 @@ func _interaction_target() -> Object:
 	interaction_ray.from = origin
 	interaction_ray.to = origin + forward * INTERACTION_DISTANCE
 	var target: Object = space.intersect_ray(interaction_ray).get("collider")
-	if target is Door or (target and target.has_method("interact")):
+	if target and (target.has_method("use_by_player") or target.has_method("interact")):
 		return target
 
 	# Only test visibility for keys within reach and close to the crosshair.
@@ -342,6 +373,12 @@ func _handle_interaction() -> void:
 				action = ("Equip " if Inventory.has_item(key_name) else "Needs ") + key_name
 		key_text.text = prompt + action
 		if Input.is_action_just_pressed("open_close") or (touch_enabled and Input.is_action_just_pressed("interact")):
+			collider.use_by_player(self)
+	elif collider.has_method("interaction_prompt"):
+		var action: String = collider.interaction_prompt(self)
+		key_text.visible = not action.is_empty()
+		key_text.text = ("Tap USE  " if touch_enabled else "[E]  ") + action
+		if not action.is_empty() and Input.is_action_just_pressed("interact"):
 			collider.use_by_player(self)
 	elif collider.has_method("interact"):
 		key_text.text = "Tap USE to collect" if touch_enabled else "[E]  Collect"
