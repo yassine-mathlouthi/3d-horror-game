@@ -62,6 +62,12 @@ func _layout() -> Transform2D:
 
 func _draw() -> void:
 	draw_set_transform_matrix(_layout())
+	if Inventory.equipped >= 0:
+		var title := str(Inventory.items[Inventory.equipped].name).to_upper()
+		var width := _box(COUNT - 1).end.x
+		draw_rect(Rect2(0, EDGE + GAP, width, 21), Color("0c0c0bb0"))
+		draw_string(Menu.DISPLAY, Vector2(0, EDGE + GAP + 16), title,
+			HORIZONTAL_ALIGNMENT_CENTER, width, 16, Menu.PAPER)
 	for i in COUNT:
 		var box := _box(i)
 		var occupied := i < Inventory.items.size()
