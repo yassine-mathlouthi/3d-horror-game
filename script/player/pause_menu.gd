@@ -109,7 +109,7 @@ func _draw_panel() -> void:
 		panel.draw_string(font, Vector2(0, 186), message, 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
 		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "L", "Tab", "1 2 3", "G"]
-		var actions := ["Move", "Look", "Run", "Jump", "Collect item", "Open / Close", "Flashlight", "Inventory", "Equip / Stow", "Throw item"]
+		var actions := ["Move", "Look", "Run", "Jump", "Collect / Search / Hide", "Open / Close door", "Flashlight", "Inventory", "Equip / Stow", "Throw item"]
 		for i in keys.size():
 			var y := 172 + i * 17
 			panel.draw_string(font, Vector2(0, y), keys[i], 0, -1, 15, PAPER)
