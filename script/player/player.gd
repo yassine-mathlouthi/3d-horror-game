@@ -195,11 +195,11 @@ func _handle_interaction() -> void:
 	if collider is Door:
 		key_text.visible = not collider.moving
 		var action := "Close door" if collider.is_open else "Open door"
-		key_text.text = ("Tap USE  " if touch_enabled else "[E]  ") + action
-		if Input.is_action_just_pressed("interact"):
+		key_text.text = ("Tap USE  " if touch_enabled else "[F]  ") + action
+		if Input.is_action_just_pressed("open_close") or (touch_enabled and Input.is_action_just_pressed("interact")):
 			collider.interact_from(self)
 	elif collider.has_method("interact"):
-		key_text.text = "Tap USE to interact" if touch_enabled else "[E]  Interact"
+		key_text.text = "Tap USE to collect" if touch_enabled else "[E]  Collect"
 		key_text.show()
 		if Input.is_action_just_pressed("interact"):
 			collider.interact()

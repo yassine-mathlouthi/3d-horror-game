@@ -188,10 +188,11 @@ Keep the Windows `.pck` beside the `.exe`. Serve `builds/web` over HTTP. The And
 | Move right | `D` |
 | Run | Hold `Shift` |
 | Jump | `Space` |
-| Interact | `E` |
+| Collect item | `E` |
+| Open / close door | `F` |
 | Open / close inventory | `Tab` |
 | Pause / back | `Esc` |
-| Flashlight | `F` |
+| Flashlight | `L` |
 | Look around | Mouse movement |
 
 The mouse is captured automatically when the game starts.
