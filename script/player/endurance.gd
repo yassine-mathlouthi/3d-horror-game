@@ -12,10 +12,13 @@ const Menu := preload("res://script/menu_frame.gd")
 @export_group("Low stamina")
 @export_range(5, 90, 1, "suffix:%") var red_percent := 25.0
 @export_range(-60, 0, 1, "suffix:dB") var heartbeat_db := -5.0
+@export_range(0.1, 3, 0.1, "suffix:s") var heartbeat_fade_in := 0.7
+@export_range(0.1, 4, 0.1, "suffix:s") var heartbeat_fade_out := 1.5
 
 var remaining := 1.0
 var exhausted := false
 var _delay := 0.0
+var _heartbeat_gain := 0.0
 @onready var heartbeat: AudioStreamPlayer = $Heartbeat
 
 
@@ -34,6 +37,8 @@ func advance(delta: float, sprint_metres: float) -> void:
 		if remaining == 0.0:
 			exhausted = true
 	elif remaining == 1.0:
+		if heartbeat.playing:
+			_update_heartbeat(delta)
 		return
 	elif _delay > 0.0:
 		_delay -= delta
@@ -43,15 +48,26 @@ func advance(delta: float, sprint_metres: float) -> void:
 			exhausted = false
 
 	visible = remaining < 1.0
-	if remaining <= red_percent * 0.01:
-		var stress := 1.0 - remaining / (red_percent * 0.01)
-		heartbeat.pitch_scale = 1.0 + stress * 0.2
-		heartbeat.volume_db = heartbeat_db - 4.0 * (1.0 - stress)
-		if not heartbeat.playing:
-			heartbeat.play()
-	elif heartbeat.playing:
-		heartbeat.stop()
+	_update_heartbeat(delta)
 	queue_redraw()
+
+
+func _update_heartbeat(delta: float) -> void:
+	var threshold := red_percent * 0.01
+	var low := remaining <= threshold
+	var duration := heartbeat_fade_in if low else heartbeat_fade_out
+	_heartbeat_gain = move_toward(_heartbeat_gain, 1.0 if low else 0.0, delta / duration)
+	if _heartbeat_gain == 0.0:
+		if heartbeat.playing:
+			heartbeat.stop()
+		return
+
+	var stress := maxf(0.0, 1.0 - remaining / threshold)
+	heartbeat.pitch_scale = 1.0 + stress * 0.2
+	var peak := db_to_linear(heartbeat_db - 4.0 * (1.0 - stress))
+	heartbeat.volume_linear = peak * smoothstep(0.0, 1.0, _heartbeat_gain)
+	if not heartbeat.playing:
+		heartbeat.play()
 
 
 func _draw() -> void:
