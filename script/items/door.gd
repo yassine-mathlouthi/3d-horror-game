@@ -22,6 +22,8 @@ func _ready() -> void:
 
 
 func use_by_player(actor: CharacterBody3D) -> void:
+	if not moving:
+		get_tree().call_group(&"hunters", &"hear_noise", actor.global_position, 8.0)
 	if not required_key.is_empty():
 		if not Inventory.is_equipped(required_key):
 			_play(LATCH)
