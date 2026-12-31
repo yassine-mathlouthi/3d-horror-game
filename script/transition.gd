@@ -53,7 +53,7 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 	tree.paused = true
 	if scene and tree.change_scene_to_packed(scene) == OK:
 		if entering_world or destination == ProjectSettings.get_setting("application/run/main_scene"):
-			Inventory.items.clear()
+			Inventory.clear()
 		await tree.scene_changed
 		# Keep initial uploads and shader compilation behind the curtain.
 		await RenderingServer.frame_post_draw
