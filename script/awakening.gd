@@ -16,8 +16,6 @@ func _ready() -> void:
 	$Flashlight.taken.connect(_take_flashlight)
 	player.jumpscare_started.connect($Overlay.hide)
 	# Keep the hall quiet until the player actually leaves the bathroom.
-	$"../HouseAmbience/Interval".stop()
-	$"../HousePower".stop()
 	enemy.set_physics_process(false)
 	enemy.global_position = Vector3(4.5, 2.87, -26.8)
 	enemy.rotation.y = PI / 2
@@ -79,5 +77,4 @@ func _physics_process(_delta: float) -> void:
 	$Sconce.hide()
 	await get_tree().create_timer(1.65, false).timeout
 	enemy.investigate_doorway(Vector3(-4.36, 1.85, -26.85))
-	$"../HouseAmbience/Interval".start(10.0)
-	$"../HousePower".start(16.0)
+	$"../Haunting".begin()

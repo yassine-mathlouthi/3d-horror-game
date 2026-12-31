@@ -1,4 +1,4 @@
-extends Timer
+extends Node
 
 const CRACKLE := preload("res://assets/audio/house/short_circuit.ogg")
 const TRIP := preload("res://assets/audio/house/breaker_trip.ogg")
@@ -12,18 +12,11 @@ var last_outage := false
 
 
 func _ready() -> void:
-	timeout.connect(_trigger)
 	player.jumpscare_started.connect(_cancel)
-	start(randf_range(14.0, 24.0))
 
 
-func _trigger() -> void:
-	if not player.controls_enabled:
-		return
-	if Transition.visible or player.inventory_open:
-		start(5.0)
-		return
-	last_outage = not last_outage and randf() < 0.35
+func malfunction(strength: float) -> void:
+	last_outage = not last_outage and randf() < lerpf(0.18, 0.62, strength)
 	_fault(last_outage)
 
 
@@ -39,7 +32,6 @@ func _fault(outage: bool) -> void:
 		sequence.tween_callback(_restore).set_delay(randf_range(4.0, 8.0))
 	else:
 		sequence.tween_callback(house.set_house_power.bind(1.0)).set_delay(0.28)
-	start(randf_range(32.0, 62.0))
 
 
 func _trip() -> void:
@@ -58,7 +50,6 @@ func _play(clip: AudioStream) -> void:
 
 
 func _cancel() -> void:
-	stop()
 	if sequence and sequence.is_valid():
 		sequence.kill()
 		house.set_house_power(1.0)
