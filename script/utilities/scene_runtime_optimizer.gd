@@ -14,10 +14,28 @@ var _lamp_materials: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
 
 
 func _ready() -> void:
+	_enable_house_collision()
 	_optimize_scene(self)
 	_refresh_lights()
 	_regular_materials.clear()
 	_lamp_materials.clear()
+
+
+func _enable_house_collision() -> void:
+	# Bake the imported 100x scale into the existing faces once. Tiny local
+	# triangles otherwise miss short physics queries near the walls.
+	var body: StaticBody3D = $Casa/StaticBody3D
+	var walls: CollisionShape3D = body.get_node("CollisionShape3D")
+	var source := walls.shape as ConcavePolygonShape3D
+	var baked_transform := walls.global_transform
+	baked_transform.origin -= body.global_position
+	body.global_basis = Basis.IDENTITY
+	walls.transform = Transform3D.IDENTITY
+	var shell := ConcavePolygonShape3D.new()
+	shell.backface_collision = true
+	shell.set_faces(baked_transform * source.get_faces())
+	walls.shape = shell
+	walls.disabled = false
 
 
 func _process(_delta: float) -> void:
