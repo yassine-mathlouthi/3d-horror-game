@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 			_update_search(delta)
 
 	move_and_slide()
-	footsteps.advance(0.86, -3.0 if current_state == EnemyState.CHASE else -6.0)
+	footsteps.advance(0.86, -10.0 if current_state == EnemyState.CHASE else -13.0)
 
 
 func _try_catch_player() -> bool:

@@ -1,14 +1,13 @@
 extends RefCounted
 
 const PLAYER := [
-	preload("res://assets/audio/steps/player1.wav"),
-	preload("res://assets/audio/steps/player2.wav"),
-	preload("res://assets/audio/steps/player3.wav"),
+	preload("res://assets/audio/steps/wood_footstep.1.ogg"),
+	preload("res://assets/audio/steps/wood_footstep.2.ogg"),
 ]
 const ENEMY := [
-	preload("res://assets/audio/steps/enemy1.wav"),
-	preload("res://assets/audio/steps/enemy2.wav"),
-	preload("res://assets/audio/steps/enemy3.wav"),
+	preload("res://assets/audio/steps/hard_footstep.1.ogg"),
+	preload("res://assets/audio/steps/hard_footstep.2.ogg"),
+	preload("res://assets/audio/steps/hard_footstep.3.ogg"),
 ]
 
 var body: CharacterBody3D
@@ -20,7 +19,7 @@ func _init(actor: CharacterBody3D, enemy := false) -> void:
 	body = actor
 	var sounds := AudioStreamRandomizer.new()
 	sounds.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
-	sounds.random_pitch = 1.06
+	sounds.random_pitch = 1.025
 	for sample in (ENEMY if enemy else PLAYER):
 		sounds.add_stream(-1, sample)
 
@@ -31,7 +30,7 @@ func _init(actor: CharacterBody3D, enemy := false) -> void:
 	audio.unit_size = 4.0 if enemy else 2.0
 	audio.max_distance = 18.0
 	audio.panning_strength = 1.0 if enemy else 0.0
-	audio.max_db = 0.0
+	audio.max_db = -10.0 if enemy else -16.0
 	body.add_child(audio)
 
 

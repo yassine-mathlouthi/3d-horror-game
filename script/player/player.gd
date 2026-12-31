@@ -131,7 +131,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_camera_bob(delta, direction)
 	move_and_slide()
-	footsteps.advance(1.02 if is_running else 0.82, -10.0 if is_running else -15.0)
+	footsteps.advance(1.02 if is_running else 0.82, -18.0 if is_running else -21.0)
 
 func start_jumpscare(enemy: Node3D) -> void:
 	if jumpscare_active:
