@@ -26,6 +26,7 @@ const FALL_LIMIT := -6.0 # Below the basement.
 var controls_enabled := true
 var inventory_open := false
 var held_item: Node3D
+var item_tween: Tween
 var jumpscare_active := false
 
 
@@ -65,17 +66,42 @@ func _ready() -> void:
 
 
 func _equip(view: PackedScene) -> void:
+	if item_tween and item_tween.is_valid():
+		item_tween.kill()
 	if held_item:
-		held_item.hide()
-		held_item.queue_free()
-		held_item = null
+		if not view and controls_enabled:
+			_stow_item()
+			return
+		_clear_item()
 	if view and controls_enabled:
 		held_item = view.instantiate()
 		camera.add_child(held_item)
 		var rest := held_item.position
 		held_item.position.y -= 0.08
-		held_item.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(
-			held_item, "position", rest, 0.16)
+		item_tween = held_item.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		item_tween.tween_property(held_item, "position", rest, 0.16)
+
+
+func _stow_item() -> void:
+	const DURATION := 0.18
+	item_tween = held_item.create_tween().set_parallel()
+	item_tween.tween_property(held_item, "position:y", -0.06, DURATION).as_relative().set_trans(Tween.TRANS_QUAD)
+	# Compatibility renderer needs material alpha. Keep the shared mesh opaque.
+	var mesh := held_item as MeshInstance3D
+	if mesh:
+		var material := mesh.get_active_material(0) as BaseMaterial3D
+		if material:
+			var fade := material.duplicate() as BaseMaterial3D
+			fade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+			mesh.material_override = fade
+			item_tween.tween_property(fade, "albedo_color:a", 0.0, DURATION)
+	item_tween.chain().tween_callback(_clear_item)
+
+
+func _clear_item() -> void:
+	held_item.hide()
+	held_item.queue_free()
+	held_item = null
 
 
 func set_fps_visible(enabled: bool) -> void:
