@@ -15,6 +15,7 @@ const INTERACTION_DISTANCE := 3.0
 const FALL_LIMIT := -6.0 # Below the basement.
 @onready var spawn_transform := global_transform
 @onready var footsteps := preload("res://script/footsteps.gd").new(self)
+@onready var endurance := $CanvasLayer/Endurance
 @onready var flashlight_fill: OmniLight3D = $camera_mount/Camera3D/FlashlightFill
 @onready var flashlight: SpotLight3D = $camera_mount/Camera3D/Flashlight
 
@@ -94,9 +95,6 @@ func _physics_process(delta: float) -> void:
 		camera_mount.rotation.x = 0.0
 		reset_physics_interpolation()
 		return
-	is_running = Input.is_action_pressed("run")
-	var speed := RUN_SPEED if is_running else WALKING_SPEED
-	
 	if not controls_enabled:
 		velocity = Vector3.ZERO
 		return
@@ -104,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	if inventory_open:
+		endurance.advance(delta, 0.0)
 		key_text.hide()
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -121,6 +120,8 @@ func _physics_process(delta: float) -> void:
 		
 	var input_dir := Input.get_vector("left", "right", "forward", "back")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	is_running = Input.is_action_pressed("run") and not endurance.exhausted and direction != Vector3.ZERO
+	var speed := RUN_SPEED if is_running else WALKING_SPEED
 	if direction:
 		_play_movement_animation()
 		visuals.look_at(direction + position)
@@ -133,6 +134,9 @@ func _physics_process(delta: float) -> void:
 
 	_update_camera_bob(delta, direction)
 	move_and_slide()
+	var motion := get_position_delta()
+	var distance := Vector2(motion.x, motion.z).length()
+	endurance.advance(delta, distance if is_running and distance > 0.0001 else 0.0)
 	footsteps.advance(1.02 if is_running else 0.82, -18.0 if is_running else -21.0)
 
 func start_jumpscare(enemy: Node3D) -> void:
@@ -140,6 +144,8 @@ func start_jumpscare(enemy: Node3D) -> void:
 		return
 
 	jumpscare_active = true
+	endurance.hide()
+	endurance.heartbeat.stop()
 	footsteps.audio.stop()
 	controls_enabled = false
 	jumpscare_started.emit()

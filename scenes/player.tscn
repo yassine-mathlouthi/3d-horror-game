@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dshnwkdv0qio1" path="res://script/player/player.gd" id="1_3vyb7"]
 [ext_resource type="AudioStream" uid="uid://c7uv6hwspsb1q" path="res://assets/audio/jumpscare.mp3" id="2_g2els"]
+[ext_resource type="Script" path="res://script/player/endurance.gd" id="endurance"]
+[ext_resource type="AudioStream" path="res://assets/audio/heartbeat.ogg" id="heartbeat"]
 
 [sub_resource type="StyleBoxFlat" id="FpsBadge"]
 bg_color = Color(0.018, 0.022, 0.027, 0.72)
@@ -4056,6 +4058,20 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.041791767)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=637069022]
+
+[node name="Endurance" type="Control" parent="CanvasLayer"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -27.0
+offset_right = 162.0
+offset_bottom = -22.0
+mouse_filter = 2
+script = ExtResource("endurance")
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="CanvasLayer/Endurance"]
+stream = ExtResource("heartbeat")
+bus = &"Effects"
 
 [node name="FpsLabel" type="Label" parent="CanvasLayer" unique_id=267957753]
 unique_name_in_owner = true
