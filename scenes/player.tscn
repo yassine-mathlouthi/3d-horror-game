@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://script/player/endurance.gd" id="endurance"]
 [ext_resource type="AudioStream" path="res://assets/audio/heartbeat.ogg" id="heartbeat"]
 [ext_resource type="Shader" path="res://assets/wardrobe.gdshader" id="slats"]
+[ext_resource type="Script" path="res://script/player/control_guide.gd" id="control_guide"]
 
 [sub_resource type="ShaderMaterial" id="HidingSlats"]
 shader = ExtResource("slats")
@@ -4069,6 +4070,13 @@ material = SubResource("HidingSlats")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="ControlGuide" type="Control" parent="CanvasLayer"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("control_guide")
 
 [node name="Endurance" type="Control" parent="CanvasLayer"]
 anchor_top = 1.0
