@@ -309,6 +309,13 @@ func _move_along_navigation_path(speed: float, delta: float) -> void:
 		return
 
 	var next_path_position := navigation_agent.get_next_path_position()
+	# The baked west hall path clips the key table at the bathroom doorway.
+	# Keep the capsule in the open strip of carpet until it clears the table.
+	if global_position.y > 2.5 and global_position.y < 3.5 and \
+			global_position.x > -3.65 and global_position.x < -1.3 and \
+			global_position.z > -27.4 and global_position.z < -26.1 and \
+			current_destination.x < -3.65 and next_path_position.x < global_position.x:
+		next_path_position = Vector3(-3.75, global_position.y, -26.32)
 	var direction := next_path_position - global_position
 	direction.y = 0.0
 
