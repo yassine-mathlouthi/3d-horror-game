@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://script/awakening.gd" id="intro"]
+[ext_resource type="Script" path="res://script/items/flashlight_pickup.gd" id="pickup"]
+[ext_resource type="Shader" path="res://assets/awakening.gdshader" id="eyes"]
+[ext_resource type="Texture2D" path="res://assets/warning.png" id="blood"]
+[ext_resource type="Texture2D" path="res://assets/fracture.png" id="glass"]
+[ext_resource type="AudioStream" path="res://assets/audio/house/flush.ogg" id="flush"]
+[ext_resource type="AudioStream" path="res://assets/audio/house/whisper1.ogg" id="whisper"]
+[ext_resource type="FontFile" path="res://assets/ui/pause/BebasNeue-Regular.ttf" id="font"]
+
+[sub_resource type="ShaderMaterial" id="eyes"]
+resource_local_to_scene = true
+shader = ExtResource("eyes")
+shader_parameter/awake = 0.0
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(0.36, 0.43, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.17, 0.18, 0.17, 1)
+metallic = 0.65
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="grip"]
+material = SubResource("metal")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.22
+
+[sub_resource type="CylinderMesh" id="head"]
+material = SubResource("metal")
+top_radius = 0.057
+bottom_radius = 0.032
+height = 0.078
+
+[sub_resource type="StandardMaterial3D" id="lamp"]
+emission_enabled = true
+emission = Color(1, 0.83, 0.56, 1)
+
+[sub_resource type="CylinderMesh" id="lens"]
+material = SubResource("lamp")
+top_radius = 0.048
+bottom_radius = 0.048
+height = 0.004
+
+[node name="Awakening" type="Node3D"]
+script = ExtResource("intro")
+
+[node name="Warning" type="Sprite3D" parent="."]
+position = Vector3(-5.90, 3.53, -31.29)
+rotation = Vector3(0, 1.570796, -0.04)
+pixel_size = 0.00104
+texture = ExtResource("blood")
+double_sided = false
+
+[node name="Fracture" type="Sprite3D" parent="."]
+position = Vector3(-5.893, 3.613, -30.13)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.00113
+texture = ExtResource("glass")
+double_sided = false
+
+[node name="Sconce" type="OmniLight3D" parent="."]
+position = Vector3(-5.1, 4.18, -30.75)
+light_color = Color(0.71, 0.89, 0.84, 1)
+light_energy = 0.68
+omni_range = 2.85
+
+[node name="Flashlight" type="Area3D" parent="." groups=["flashlight_pickup"]]
+position = Vector3(-5.395, 2.938, -30.18)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("pickup")
+
+[node name="Reach" type="CollisionShape3D" parent="Flashlight"]
+shape = SubResource("reach")
+
+[node name="Grip" type="MeshInstance3D" parent="Flashlight"]
+rotation = Vector3(-1.5708, -0.44, 0)
+mesh = SubResource("grip")
+
+[node name="Head" type="MeshInstance3D" parent="Flashlight/Grip"]
+position = Vector3(0, 0.149, 0)
+mesh = SubResource("head")
+
+[node name="Lens" type="MeshInstance3D" parent="Flashlight/Grip"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("lens")
+
+[node name="Glow" type="OmniLight3D" parent="Flashlight"]
+position = Vector3(0.1, 0.06, -0.2)
+light_color = Color(1, 0.83, 0.56, 1)
+light_energy = 0.38
+omni_range = 0.64
+
+[node name="Pipes" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-3, 5.93, -27.2)
+unit_size = 4.0
+max_db = -3.0
+stream = ExtResource("flush")
+bus = &"Effects"
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-5.85, 3.53, -30.13)
+stream = ExtResource("whisper")
+volume_db = -10.0
+unit_size = 2.5
+bus = &"Effects"
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="Eyes" type="ColorRect" parent="Overlay"]
+material = SubResource("eyes")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Objective" type="Label" parent="Overlay"]
+visible = false
+anchor_top = 0.72
+anchor_bottom = 0.72
+anchor_right = 1.0
+horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.89, 0.87, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.88)
+theme_override_constants/outline_size = 5
