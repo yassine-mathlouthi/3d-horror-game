@@ -3,7 +3,7 @@ extends CanvasLayer
 const Menu := preload("res://script/menu_frame.gd")
 const SLOT_SIZE := Vector2(96, 84)
 
-@onready var grid: GridContainer = $Root/InventoryPanel/Margin/VBox/Grid
+@onready var grid: HFlowContainer = $Root/InventoryPanel/Margin/VBox/Grid
 @onready var panel: PanelContainer = $Root/InventoryPanel
 @onready var player = $"../../Player"
 
@@ -21,6 +21,7 @@ func _ready() -> void:
 func _fit_panel() -> void:
 	var bounds: Vector2 = $Root.size * 0.85
 	panel.pivot_offset = panel.size * 0.5
+	panel.position = ($Root.size - panel.size) * 0.5
 	panel.scale = Vector2.ONE * minf(bounds.x / panel.size.x, bounds.y / maxf(550.0, panel.size.y))
 
 
@@ -57,14 +58,11 @@ func update_inventory() -> void:
 
 func _create_slot(item: Dictionary) -> PanelContainer:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("15191b")
-	style.border_color = Menu.SIGNAL
-	style.border_width_bottom = 1
+	style.bg_color = Color("ffffff08")
 	style.set_content_margin_all(6)
 
 	var slot := PanelContainer.new()
 	slot.custom_minimum_size = SLOT_SIZE
-	slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slot.add_theme_stylebox_override("panel", style)
 
 	var content := VBoxContainer.new()

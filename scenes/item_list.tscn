@@ -8,10 +8,9 @@
 bg_color = Color(0.01, 0.018, 0.022, 0.38)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.025, 0.033, 0.038, 0.9)
-border_width_top = 1
-border_color = Color(1, 0.286, 0.231, 1)
-shadow_size = 18
+bg_color = Color(0.025, 0.033, 0.038, 0.84)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 24
 
 [node name="ItemList" type="CanvasLayer"]
 script = ExtResource("1_37alu")
@@ -53,13 +52,19 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 [node name="Margin" type="MarginContainer" parent="Root/InventoryPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_bottom = 22
 
 [node name="VBox" type="VBoxContainer" parent="Root/InventoryPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 14
+
+[node name="Accent" type="ColorRect" parent="Root/InventoryPanel/Margin/VBox"]
+custom_minimum_size = Vector2(28, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(1, 0.286, 0.231, 0.85)
 
 [node name="Title" type="Label" parent="Root/InventoryPanel/Margin/VBox"]
 layout_mode = 2
@@ -73,19 +78,20 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.635, 0.659, 0.655, 1)
-text = "Empty"
+theme_override_font_sizes/font_size = 14
+text = "No items collected"
 horizontal_alignment = 1
 
-[node name="Grid" type="GridContainer" parent="Root/InventoryPanel/Margin/VBox"]
+[node name="Grid" type="HFlowContainer" parent="Root/InventoryPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
-columns = 3
+alignment = 1
 
 [node name="Hint" type="Label" parent="Root/InventoryPanel/Margin/VBox"]
-modulate = Color(0.635, 0.659, 0.655, 1)
+modulate = Color(0.52, 0.55, 0.55, 1)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "TAB  /  ESC     CLOSE"
+text = "Tab / Esc  ·  Close"
 horizontal_alignment = 1
