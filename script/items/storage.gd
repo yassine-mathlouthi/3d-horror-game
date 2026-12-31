@@ -8,6 +8,7 @@ const LATCH := preload("res://assets/audio/doors/latch.ogg")
 const CELL := preload("res://assets/audio/key_drop.wav")
 
 var kind: Kind
+var drawer_mesh: MeshInstance3D
 var moving := false
 var opened := false
 var looted := false
@@ -39,16 +40,14 @@ func _ready() -> void:
 	hit.shape = shape
 	add_child(hit)
 	if kind == Kind.DRAWER:
-		# The existing side table supplies the case and its solid collision.
+		# The imported drawer includes its own handle and starts partly open.
+		drawer_mesh.reparent(front)
+		var bounds := front.global_transform.affine_inverse() * drawer_mesh.global_transform * drawer_mesh.get_aabb()
+		drawer_mesh.position.z += 0.08 - bounds.end.z
 		collision_layer = 4
-		shape.size = Vector3(0.81, 0.39, 0.45)
+		shape.size = Vector3(0.81, 0.29, 0.48)
 		hit.position.z = 0.2
-		_box(front, Vector3.ZERO, Vector3(0.8, 0.17, 0.05), wood)
-		_box(front, Vector3(0, -0.055, -0.19), Vector3(0.77, 0.03, 0.37), dark)
-		for side in [-1, 1]:
-			_box(front, Vector3(side * 0.376, -0.04, -0.19), Vector3(0.025, 0.15, 0.36), wood)
-		_box(front, Vector3(0, 0, 0.05), Vector3(0.2, 0.035, 0.06), brass)
-		_battery(front, Vector3(0, 0, -0.21))
+		_battery(front, Vector3(0, -0.016, -0.21))
 	else:
 		shape.size = Vector3(1.04, 2.12, 0.64)
 		hit.position.y = 1.06

@@ -20,9 +20,8 @@ func _ready() -> void:
 	$"../Items/Key_living_room".global_position = sites.pop_back()
 	$"../Items/Key_west_hall".global_position = sites.pop_back()
 
-	# Fit sliding trays to the existing side tables.
-	_place("WestDrawer", Storage.Kind.DRAWER, Vector3(-6.91, 2.43, -22.62), -90)
-	_place("EastDrawer", Storage.Kind.DRAWER, Vector3(19.56, 2.43, -27.9), -90)
+	_place("WestDrawer", Storage.Kind.DRAWER, Vector3(-6.89, 2.43, -22.62), -90, "p_058")
+	_place("EastDrawer", Storage.Kind.DRAWER, Vector3(19.58, 2.43, -27.9), -90, "p_022")
 	# Reuse the wall recesses without stacking solid colliders.
 	house.get_node("Libreros/Librero_002").queue_free()
 	house.get_node("Libreros/Librero_004").queue_free()
@@ -34,10 +33,12 @@ func _ready() -> void:
 	_place("EastWardrobe", Storage.Kind.WARDROBE, Vector3(7.34, 1.84, -22.1), 90)
 
 
-func _place(label: String, kind: Storage.Kind, at: Vector3, yaw: float) -> void:
+func _place(label: String, kind: Storage.Kind, at: Vector3, yaw: float, drawer := "") -> void:
 	var fixture := Storage.new()
 	fixture.name = label
 	fixture.kind = kind
+	if kind == Storage.Kind.DRAWER:
+		fixture.drawer_mesh = house.get_node("Cajones_Puertas/" + drawer)
 	fixture.position = at
 	fixture.rotation_degrees.y = yaw
 	add_child(fixture)
