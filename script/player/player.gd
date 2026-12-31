@@ -11,6 +11,7 @@ const FIRST_PERSON_HIDDEN_LAYER := 2
 const INTERACTION_DISTANCE := 3.0
 const FALL_LIMIT := -6.0 # Below the basement.
 @onready var spawn_transform := global_transform
+@onready var footsteps := preload("res://script/footsteps.gd").new(self)
 @onready var flashlight_fill: OmniLight3D = $camera_mount/Camera3D/FlashlightFill
 @onready var flashlight: SpotLight3D = $camera_mount/Camera3D/Flashlight
 
@@ -130,12 +131,14 @@ func _physics_process(delta: float) -> void:
 
 	_update_camera_bob(delta, direction)
 	move_and_slide()
+	footsteps.advance(1.02 if is_running else 0.82, -10.0 if is_running else -15.0)
 
 func start_jumpscare(enemy: Node3D) -> void:
 	if jumpscare_active:
 		return
 
 	jumpscare_active = true
+	footsteps.audio.stop()
 	controls_enabled = false
 	jumpscare_started.emit()
 	velocity = Vector3.ZERO

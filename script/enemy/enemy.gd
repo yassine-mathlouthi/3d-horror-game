@@ -53,6 +53,7 @@ var random := RandomNumberGenerator.new()
 @onready var imported_animation_player: AnimationPlayer = $AnimationPlayer
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var jumpscare_animation_player: AnimationPlayer = $JumpscareAnimationPlayer
+@onready var footsteps := preload("res://script/footsteps.gd").new(self, true)
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
 
@@ -97,6 +98,7 @@ func _physics_process(delta: float) -> void:
 			_update_search(delta)
 
 	move_and_slide()
+	footsteps.advance(0.86, -3.0 if current_state == EnemyState.CHASE else -6.0)
 
 
 func _try_catch_player() -> bool:
@@ -124,6 +126,7 @@ func _catch_player() -> void:
 	has_caught_player = true
 	_stop_horizontal_movement()
 	velocity = Vector3.ZERO
+	footsteps.audio.stop()
 	navigation_agent.target_position = global_position
 
 	# Face the player for the final scare pose.
