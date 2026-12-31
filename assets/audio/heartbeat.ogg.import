@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/heartbeat.ogg-cca8b9605c2ab1e18fa37ba7da783eb
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

@@ -11,7 +11,7 @@ const Menu := preload("res://script/menu_frame.gd")
 @export_range(5, 100, 1, "suffix:%") var resume_percent := 35.0
 @export_group("Low stamina")
 @export_range(5, 90, 1, "suffix:%") var red_percent := 25.0
-@export_range(-60, 0, 1, "suffix:dB") var heartbeat_db := -15.0
+@export_range(-60, 0, 1, "suffix:dB") var heartbeat_db := -5.0
 
 var remaining := 1.0
 var exhausted := false
