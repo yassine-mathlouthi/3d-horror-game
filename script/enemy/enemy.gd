@@ -84,6 +84,12 @@ func _ready() -> void:
 	_change_state(EnemyState.PATROL)
 
 
+func investigate_doorway(point: Vector3) -> void:
+	last_known_player_position = point
+	_change_state(EnemyState.SEARCH)
+	set_physics_process(true)
+
+
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	if _try_catch_player():
