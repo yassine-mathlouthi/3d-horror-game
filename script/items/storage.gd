@@ -12,7 +12,7 @@ var moving := false
 var opened := false
 var looted := false
 var front := Node3D.new()
-var cell := Node3D.new()
+var cell: Node3D
 var sound := AudioStreamPlayer3D.new()
 var wood := StandardMaterial3D.new()
 var brass := StandardMaterial3D.new()
@@ -80,6 +80,7 @@ func _box(parent: Node3D, center: Vector3, size: Vector3, material: Material) ->
 
 
 func _battery(parent: Node3D, center: Vector3) -> void:
+	cell = Node3D.new()
 	parent.add_child(cell)
 	cell.position = center
 	cell.hide()
