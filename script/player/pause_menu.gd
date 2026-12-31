@@ -108,10 +108,10 @@ func _draw_panel() -> void:
 		var message := "Exit the game?" if title_screen else "Current progress will be lost."
 		panel.draw_string(font, Vector2(0, 186), message, 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
-		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "L", "Tab"]
-		var actions := ["Move", "Look", "Run", "Jump", "Collect item", "Open / Close", "Flashlight", "Inventory"]
+		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "L", "Tab", "1 2 3"]
+		var actions := ["Move", "Look", "Run", "Jump", "Collect item", "Open / Close", "Flashlight", "Inventory", "Equip / Stow"]
 		for i in keys.size():
-			var y := 174 + i * 21
+			var y := 174 + i * 19
 			panel.draw_string(font, Vector2(0, y), keys[i], 0, -1, 15, PAPER)
 			panel.draw_string(font, Vector2(112, y), actions[i], 0, -1, 15, MUTED)
 

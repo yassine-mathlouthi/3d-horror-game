@@ -1,49 +1,86 @@
 extends Control
 
-const COUNT := 3
-const EDGE := 44.0
-const GAP := 7.0
-const PAPER := Color("eeeae1")
+const COUNT := Inventory.SLOT_COUNT
+const EDGE := 48.0
+const GAP := 5.0
+const Menu := preload("res://script/menu_frame.gd")
 
 @onready var inventory: CanvasLayer = $"../../Inventory"
+@onready var player = $"../../../Player"
 
 
 func _ready() -> void:
 	Inventory.changed.connect(queue_redraw)
+	Inventory.equipped_changed.connect(_on_equipped)
 	inventory.visibility_changed.connect(_sync_visibility)
-	$"../../../Player".jumpscare_started.connect(hide)
+	player.jumpscare_started.connect(hide)
 	_sync_visibility()
 
 
 func _sync_visibility() -> void:
-	visible = not inventory.visible and $"../../../Player".controls_enabled
+	visible = not inventory.visible and player.controls_enabled
+
+
+func _on_equipped(_view: PackedScene) -> void:
+	queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or Transition.visible or not player.controls_enabled:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
+		if key >= KEY_1 and key <= KEY_3:
+			Inventory.select_slot(key - KEY_1)
+			get_viewport().set_input_as_handled()
+
+
+func try_tap(point: Vector2) -> bool:
+	if not is_visible_in_tree() or not player.controls_enabled:
+		return false
+	var local := _layout().affine_inverse() * point
+	for i in COUNT:
+		if _box(i).grow(GAP * 0.5).has_point(local):
+			Inventory.select_slot(i)
+			return true
+	return false
+
+
+func _box(index: int) -> Rect2:
+	return Rect2(index * (EDGE + GAP), 0, EDGE, EDGE)
+
+
+func _layout() -> Transform2D:
+	var factor := minf(size.x / 800.0, size.y / 648.0)
+	var margin := 18.0
+	if player.touch_enabled:
+		factor = minf(size.x / 480.0, size.y / 360.0)
+		margin = 134.0
+	var start := Vector2(size.x - (margin + _box(COUNT - 1).end.x) * factor, 16 * factor)
+	return Transform2D(0, Vector2.ONE * factor, 0, start)
 
 
 func _draw() -> void:
-	var factor := minf(size.x / 800.0, size.y / 648.0)
-	var right := size.x - 18.0 * factor
-	# Leave space for the touch controls' bag and pause buttons.
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
-		right = size.x - 134.0 * minf(size.x / 480.0, size.y / 360.0)
-	var start := Vector2(right - (COUNT * (EDGE + GAP) - GAP) * factor, 18.0 * factor)
-	draw_set_transform(start, 0.0, Vector2.ONE * factor)
+	draw_set_transform_matrix(_layout())
 	for i in COUNT:
-		var box := Rect2(i * (EDGE + GAP), 0, EDGE, EDGE)
+		var box := _box(i)
 		var occupied := i < Inventory.items.size()
-		draw_rect(box, Color(0.02, 0.025, 0.03, 0.56))
-		draw_rect(box, Color(PAPER, 0.94 if occupied else 0.45), false, 1.0, true)
-		for corner in [box.position, box.end]:
-			var direction := box.get_center().direction_to(corner) * -7.0
-			draw_line(corner, corner + Vector2(direction.x, 0), PAPER, 1.5, true)
-			draw_line(corner, corner + Vector2(0, direction.y), PAPER, 1.5, true)
+		var active := Inventory.equipped == i
+		draw_rect(box, Color("211b18ee") if active else Color("0c0c0bb0"))
+		draw_rect(box, Color(Menu.PAPER, 0.55 if active else 0.18), false, 1)
+		draw_string(Menu.DISPLAY, box.position + Vector2(5, 16), str(i + 1),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Menu.PAPER if occupied else Menu.MUTED)
+		if active:
+			draw_rect(Rect2(box.position + Vector2(0, EDGE - 3), Vector2(EDGE, 3)), Menu.SIGNAL)
 		if not occupied:
+			draw_rect(Rect2(box.get_center() - Vector2(4, 1), Vector2(8, 2)), Color(Menu.PAPER, 0.24))
 			continue
 		var item := Inventory.items[i]
 		var icon: Texture2D = item.icon
 		if icon:
 			var extent := icon.get_size()
-			extent *= (EDGE - 12.0) / maxf(extent.x, extent.y)
-			draw_texture_rect(icon, Rect2(box.get_center() - extent * 0.5, extent), false)
+			extent *= (EDGE - 16.0) / maxf(extent.x, extent.y)
+			draw_texture_rect(icon, Rect2(box.get_center() + Vector2(3, 2) - extent * 0.5, extent), false)
 		else:
 			draw_string(ThemeDB.fallback_font, box.position + Vector2(0, 28),
-				str(item.name).left(1).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, EDGE, 18, PAPER)
+				str(item.name).left(1).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, EDGE, 18, Menu.PAPER)
