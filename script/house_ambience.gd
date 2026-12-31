@@ -14,6 +14,9 @@ var previous := -1
 
 
 func _ready() -> void:
+	# Start at different points each run. The drips stay fixed as one-shots move.
+	for layer in [$NightDraft, $CellarDrips]:
+		layer.play(randf() * layer.stream.get_length())
 	timer.timeout.connect(_play_event)
 	player.jumpscare_started.connect(_silence)
 	timer.start(randf_range(7.0, 13.0))
@@ -21,6 +24,8 @@ func _ready() -> void:
 
 func _silence() -> void:
 	timer.stop()
+	$NightDraft.stop()
+	$CellarDrips.stop()
 	stop()
 
 

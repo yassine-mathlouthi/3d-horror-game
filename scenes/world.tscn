@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://script/inventory/quick_slots.gd" id="quick_slots"]
 [ext_resource type="Script" path="res://script/items/house_doors.gd" id="doors"]
 [ext_resource type="Script" path="res://script/house_ambience.gd" id="house_ambience"]
+[ext_resource type="AudioStream" path="res://assets/audio/house/night_draft.ogg" id="wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/house/cellar_drips.ogg" id="drips"]
 [ext_resource type="PackedScene" uid="uid://bvrfbfh5lh5qv" path="res://scenes/enemy.tscn" id="7_7r4gi"]
 [ext_resource type="PackedScene" uid="uid://cda61aij20use" path="res://scenes/abandoned_house.scn" id="7_i7141"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
@@ -96,6 +98,21 @@ script = ExtResource("house_ambience")
 
 [node name="Interval" type="Timer" parent="HouseAmbience"]
 one_shot = true
+
+[node name="NightDraft" type="AudioStreamPlayer" parent="HouseAmbience"]
+stream = ExtResource("wind")
+volume_db = -19.0
+bus = &"Effects"
+
+[node name="CellarDrips" type="AudioStreamPlayer3D" parent="HouseAmbience"]
+top_level = true
+position = Vector3(12.2, -0.8, -29.2)
+stream = ExtResource("drips")
+unit_size = 3.5
+volume_db = -10.0
+max_db = -8.0
+max_distance = 10.0
+bus = &"Effects"
 
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 
