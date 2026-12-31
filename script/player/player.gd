@@ -13,6 +13,9 @@ const MIN_LOOK_ANGLE := deg_to_rad(-60.0)
 const MAX_LOOK_ANGLE := deg_to_rad(70.0)
 const FIRST_PERSON_HIDDEN_LAYER := 2
 const INTERACTION_DISTANCE := 3.0
+const KEY_AIM_COS := cos(deg_to_rad(9.0))
+const TOUCH_KEY_AIM_COS := cos(deg_to_rad(13.0))
+var interaction_ray := PhysicsRayQueryParameters3D.new()
 const FALL_LIMIT := -6.0 # Below the basement.
 @onready var spawn_transform := global_transform
 @onready var footsteps := preload("res://script/footsteps.gd").new(self)
@@ -56,6 +59,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	base_camera_position = camera_mount.position
 	camera.near = 0.05
+	interaction_ray.exclude = [get_rid()]
+	interaction_ray.collide_with_areas = true
 	Inventory.equipped_changed.connect(_equip)
 	jumpscare_started.connect(_equip.bind(null))
 	camera.cull_mask &= ~FIRST_PERSON_HIDDEN_LAYER
@@ -267,20 +272,37 @@ func start_jumpscare(enemy: Node3D) -> void:
 	Transition.change("res://scenes/game_over.tscn")
 
 
+func _interaction_target() -> Object:
+	var space := get_world_3d().direct_space_state
+	var origin := camera.global_position
+	var forward := -camera.global_basis.z
+	interaction_ray.from = origin
+	interaction_ray.to = origin + forward * INTERACTION_DISTANCE
+	var target: Object = space.intersect_ray(interaction_ray).get("collider")
+	if target is Door or (target and target.has_method("interact")):
+		return target
+
+	# Only test visibility for keys within reach and close to the crosshair.
+	var best := TOUCH_KEY_AIM_COS if touch_enabled else KEY_AIM_COS
+	var candidate: KeyPickup
+	for key in get_tree().get_nodes_in_group(&"key_pickups"):
+		if not key.visible or not key.collision_layer:
+			continue
+		var offset: Vector3 = key.global_position - origin
+		if offset.length_squared() > INTERACTION_DISTANCE * INTERACTION_DISTANCE:
+			continue
+		var alignment := forward.dot(offset.normalized())
+		if alignment <= best:
+			continue
+		interaction_ray.to = key.global_position
+		if space.intersect_ray(interaction_ray).get("collider") == key:
+			candidate = key
+			best = alignment
+	return candidate
+
+
 func _handle_interaction() -> void:
-	var query := PhysicsRayQueryParameters3D.create(
-		camera.global_position,
-		camera.global_position + (-camera.global_basis.z * INTERACTION_DISTANCE)
-	)
-	query.exclude = [self]
-	query.collide_with_areas = true
-
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		key_text.hide()
-		return
-
-	var collider: Object = hit["collider"]
+	var collider := _interaction_target()
 	if collider == null:
 		key_text.hide()
 		return
