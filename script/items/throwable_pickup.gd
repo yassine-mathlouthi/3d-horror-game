@@ -64,6 +64,7 @@ func _physics_process(delta: float) -> void:
 	_flight_query = null
 	collision_layer = PICKUP_LAYER
 	landed.emit()
+	get_tree().call_group(&"hunters", &"hear_noise", global_position, 15.0)
 
 
 @abstract func interact() -> void
