@@ -4,6 +4,7 @@ extends Node3D
 @onready var enemy = $"../NavigationRegion3D/enemy"
 @onready var door = $"../Doors/Door_Marco_P_011"
 @onready var objective: Label = $Overlay/Objective
+@onready var guide := $"../Player/CanvasLayer/ControlGuide"
 var caption: Tween
 
 
@@ -41,6 +42,7 @@ func _wake() -> void:
 	await wake.finished
 	eyes.hide()
 	player.controls_enabled = true
+	guide.remind(["move", "look", "use"], 12.0)
 	_hint("Take the flashlight by the mirror.", false)
 
 
@@ -63,6 +65,7 @@ func _take_flashlight() -> void:
 	player.battery_changed.emit()
 	door.blocked_prompt = ""
 	$Sconce.light_energy = 0.09
+	guide.remind(["light", "door", "use"], 9.0)
 	_hint("Find a way out of the house.")
 	set_physics_process(true)
 
@@ -72,6 +75,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	set_physics_process(false)
 	$Pipes.play()
+	guide.remind(["run", "use", "pause"])
 	$Sconce.hide()
 	await get_tree().create_timer(1.65, false).timeout
 	enemy.investigate_doorway(Vector3(-4.36, 1.85, -26.85))
