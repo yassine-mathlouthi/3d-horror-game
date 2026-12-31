@@ -193,7 +193,10 @@ func _physics_process(delta: float) -> void:
 		_play_animation("idle")
 		move_and_slide()
 		return
-	_handle_interaction()
+	if Input.is_action_just_pressed("throw_item") and not Transition.visible:
+		Inventory.throw_equipped(camera, self)
+	else:
+		_handle_interaction()
 
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY

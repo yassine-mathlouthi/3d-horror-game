@@ -11,7 +11,8 @@ var equipped := -1
 func add_item(
 	item_name:String,
 	icon:Texture2D = null,
-	view: PackedScene = null
+	view: PackedScene = null,
+	pickup: Node3D = null
 ):
 	if has_item(item_name):
 		return
@@ -19,11 +20,22 @@ func add_item(
 	items.append({
 		"name":item_name,
 		"icon":icon,
-		"view":view
+		"view":view,
+		"pickup":pickup
 	})
 	changed.emit()
 	if equipped == -1 and items.size() <= SLOT_COUNT:
 		select_slot(items.size() - 1)
+
+
+func throw_equipped(camera: Camera3D, player: CharacterBody3D) -> void:
+	if equipped < 0:
+		return
+	var item := items[equipped]
+	if not is_instance_valid(item.pickup):
+		return
+	item.pickup.launch(camera.global_position, -camera.global_basis.z, player)
+	remove_item(item.name)
 
 
 func select_slot(index: int) -> void:

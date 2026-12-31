@@ -10,7 +10,7 @@ emission = Color(0.8, 0.48, 0.12, 1)
 emission_energy_multiplier = 0.32
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yk2u2"]
-size = Vector3(1.8, 0.5, 4.7)
+size = Vector3(3.6, 1.8, 5.6)
 
 [node name="Key" type="StaticBody3D"]
 scale = Vector3(0.05, 0.05, 0.05)
@@ -19,11 +19,10 @@ script = ExtResource("2_yk2u2")
 [node name="21929KeyV1" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 visibility_range_end = 10.0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11709488, 0, -3.8987517)
+position = Vector3(0, 0, -2.26)
 material_override = SubResource("StandardMaterial3D_brs3p")
 mesh = ExtResource("1_px33k")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.117094874, 0, -1.7401712)
 shape = SubResource("BoxShape3D_yk2u2")
 debug_color = Color(0.64327055, 0.5236604, 0, 0.41960785)
