@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/Key/held_key.res" id="1_grip"]
+
+[node name="HeldKey" type="MeshInstance3D"]
+position = Vector3(0.094, -0.115, -0.16)
+rotation_degrees = Vector3(-6, -8, 34)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_grip")

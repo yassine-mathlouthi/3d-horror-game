@@ -25,6 +25,7 @@ const FALL_LIMIT := -6.0 # Below the basement.
 
 var controls_enabled := true
 var inventory_open := false
+var held_item: Node3D
 var jumpscare_active := false
 
 
@@ -49,6 +50,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	base_camera_position = camera_mount.position
 	camera.near = 0.05
+	Inventory.equipped_changed.connect(_equip)
+	jumpscare_started.connect(_equip.bind(null))
 	camera.cull_mask &= ~FIRST_PERSON_HIDDEN_LAYER
 	_set_flashlight_visible(FLASH_BY_DEFAULT)
 	# Compile the lit material variants while the loading screen is opaque.
@@ -59,6 +62,20 @@ func _ready() -> void:
 	key_text.hide()
 	fps_refresh.timeout.connect(_refresh_fps)
 	set_fps_visible(true)
+
+
+func _equip(view: PackedScene) -> void:
+	if held_item:
+		held_item.hide()
+		held_item.queue_free()
+		held_item = null
+	if view and controls_enabled:
+		held_item = view.instantiate()
+		camera.add_child(held_item)
+		var rest := held_item.position
+		held_item.position.y -= 0.08
+		held_item.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(
+			held_item, "position", rest, 0.16)
 
 
 func set_fps_visible(enabled: bool) -> void:
