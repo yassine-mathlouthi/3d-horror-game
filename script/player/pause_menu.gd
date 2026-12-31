@@ -119,8 +119,8 @@ func _draw_panel() -> void:
 			panel.draw_string(font, Vector2(92, y), command[2], 0, -1, 14, MUTED)
 			y += 14
 		if not touch:
-			panel.draw_string(font, Vector2(0, y), "Hold H", 0, -1, 14, PAPER)
-			panel.draw_string(font, Vector2(92, y), "Show controls in game", 0, -1, 14, MUTED)
+			panel.draw_string(font, Vector2(0, y), "H", 0, -1, 14, PAPER)
+			panel.draw_string(font, Vector2(92, y), "Toggle controls", 0, -1, 14, MUTED)
 
 
 func _open(next: Page) -> void:
