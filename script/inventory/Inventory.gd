@@ -28,6 +28,10 @@ func add_item(
 		select_slot(items.size() - 1)
 
 
+func is_equipped(item_name: String) -> bool:
+	return equipped >= 0 and items[equipped].name == item_name
+
+
 func throw_equipped(camera: Camera3D, player: CharacterBody3D) -> void:
 	if equipped < 0:
 		return

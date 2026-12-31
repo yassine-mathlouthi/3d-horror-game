@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func use_by_player(actor: CharacterBody3D) -> void:
 	if not required_key.is_empty():
-		if not Inventory.has_item(required_key):
+		if not Inventory.is_equipped(required_key):
 			_play(LATCH)
 			return
 		required_key = ""
