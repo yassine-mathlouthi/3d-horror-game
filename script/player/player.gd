@@ -5,6 +5,7 @@ signal jumpscare_started
 const Door := preload("res://script/items/door.gd")
 const KeyPickup := preload("res://script/items/key.gd")
 var touch_enabled := false
+var has_flashlight := true
 
 const JUMP_VELOCITY := 4.5
 const RUN_SPEED := 3.2
@@ -182,6 +183,8 @@ func _input(event: InputEvent) -> void:
 
 
 func look(look_delta: Vector2) -> void:
+	if not controls_enabled:
+		return
 	rotate_y(deg_to_rad(-look_delta.x))
 	visuals.rotate_y(deg_to_rad(look_delta.x))
 	look_pitch = clamp(look_pitch + deg_to_rad(-look_delta.y), MIN_LOOK_ANGLE, MAX_LOOK_ANGLE)
@@ -217,7 +220,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		
-	if Input.is_action_just_pressed("flash"):
+	if has_flashlight and Input.is_action_just_pressed("flash"):
 		FLASH_BY_DEFAULT = !FLASH_BY_DEFAULT
 		_set_flashlight_visible(FLASH_BY_DEFAULT)
 		
@@ -320,6 +323,9 @@ func _handle_interaction() -> void:
 
 	if collider is Door:
 		key_text.visible = not collider.moving
+		if not collider.blocked_prompt.is_empty():
+			key_text.text = collider.blocked_prompt
+			return
 		var action := "Close door" if collider.is_open else "Open door"
 		var prompt := "Tap USE  " if touch_enabled else "[F]  "
 		if not collider.required_key.is_empty():
@@ -336,6 +342,8 @@ func _handle_interaction() -> void:
 		key_text.text = "Tap USE to collect" if touch_enabled else "[E]  Collect"
 		if collider is KeyPickup:
 			key_text.text += " " + collider.key_name
+		elif collider.is_in_group("flashlight_pickup"):
+			key_text.text += " flashlight"
 		key_text.show()
 		if Input.is_action_just_pressed("interact"):
 			collider.interact()
