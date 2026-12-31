@@ -11,8 +11,12 @@ func _exit_tree() -> void:
 		worker.wait_to_finish()
 
 
-func _input(_event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if visible:
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.is_pressed() and not event.echo and event.keycode == KEY_F11:
+		var window := get_window()
+		window.mode = Window.MODE_WINDOWED if window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN] else Window.MODE_FULLSCREEN
 		get_viewport().set_input_as_handled()
 
 
@@ -56,9 +60,9 @@ func change(destination: String, music: AudioStreamPlayer = null) -> void:
 			Inventory.clear()
 		await tree.scene_changed
 		# Keep initial uploads and shader compilation behind the curtain.
-		await RenderingServer.frame_post_draw
 		if entering_world:
-			# Draw the normal view after the flashlight warm-up before fading in.
+			await tree.current_scene.get_node("Player").warm_up_view()
+		else:
 			await RenderingServer.frame_post_draw
 		was_paused = false
 	else:
