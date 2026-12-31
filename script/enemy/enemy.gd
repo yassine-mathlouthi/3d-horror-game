@@ -66,6 +66,7 @@ var has_caught_player := false
 
 
 func _ready() -> void:
+	add_to_group(&"hunters")
 	random.randomize()
 
 	player = get_node_or_null(player_path) as Node3D
@@ -397,11 +398,22 @@ func _choose_nearby_search_point() -> void:
 	_set_destination(chosen_point.global_position)
 
 
-## Future noise-system hook. Calling this currently does nothing.
-func hear_noise(_noise_position: Vector3, _loudness := 1.0) -> void:
-	pass
-
-
-## Future hook for noises caused by a door or interactive object.
-func hear_interaction_noise(_noise_position: Vector3) -> void:
-	pass
+func hear_noise(source: Vector3, radius: float) -> void:
+	if not is_physics_processing() or has_caught_player or current_state == EnemyState.CHASE:
+		return
+	var offset := source - global_position
+	# Floors muffle impacts. A closed door or wall also cuts the audible range.
+	offset.y *= 2.0
+	if offset.length_squared() > radius * radius:
+		return
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.4,
+		source + Vector3.UP * 0.5, vision_collision_mask, [get_rid(), player.get_rid()])
+	if get_world_3d().direct_space_state.intersect_ray(ray) and offset.length() > radius * 0.55:
+		return
+	last_known_player_position = source
+	if current_state != EnemyState.SEARCH:
+		_change_state(EnemyState.SEARCH)
+	else:
+		state_timer = search_duration
+		wait_timer = 0.0
+		_set_destination(source)
