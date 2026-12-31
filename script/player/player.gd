@@ -101,17 +101,21 @@ func _equip(view: PackedScene) -> void:
 			_clear_item()
 		return
 
-	var resume := held_item != null and view == item_scene
+	var same_model := held_item != null and view == item_scene
 	if view != item_scene:
 		_prepare_item(view)
 	held_item = item_model
 	held_item.show()
+	var reversing_stow := fade_material != null and (held_item as MeshInstance3D).material_override == fade_material
 	if fade_material:
 		(held_item as MeshInstance3D).material_override = null
-	if not resume:
-		held_item.position = item_rest
-		held_item.position.y -= 0.08
+	var lowered := item_rest + Vector3.DOWN * 0.08
 	item_tween = held_item.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if not same_model:
+		held_item.position = lowered
+	elif not reversing_stow:
+		# Both keys share a mesh. Dip it out of sight before raising the new selection.
+		item_tween.tween_property(held_item, "position", lowered, 0.11).set_ease(Tween.EASE_IN)
 	item_tween.tween_property(held_item, "position", item_rest, 0.16)
 
 
