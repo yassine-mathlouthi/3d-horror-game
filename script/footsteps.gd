@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal stepped
+
 const PLAYER := [
 	preload("res://assets/audio/steps/wood_footstep.1.ogg"),
 	preload("res://assets/audio/steps/wood_footstep.2.ogg"),
@@ -46,3 +48,4 @@ func advance(stride: float, volume_db: float) -> void:
 		remaining += stride
 		audio.volume_db = volume_db
 		audio.play()
+		stepped.emit()

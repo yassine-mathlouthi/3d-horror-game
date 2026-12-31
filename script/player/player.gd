@@ -59,6 +59,7 @@ var look_pitch := 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	base_camera_position = camera_mount.position
+	footsteps.stepped.connect(_step_noise)
 	camera.near = 0.05
 	interaction_ray.exclude = [get_rid()]
 	interaction_ray.collide_with_areas = true
@@ -244,6 +245,10 @@ func _physics_process(delta: float) -> void:
 	var distance := Vector2(motion.x, motion.z).length()
 	endurance.advance(delta, distance if is_running and distance > 0.0001 else 0.0)
 	footsteps.advance(1.02 if is_running else 0.82, -18.0 if is_running else -21.0)
+
+func _step_noise() -> void:
+	get_tree().call_group(&"hunters", &"hear_noise", global_position, 12.0 if is_running else 3.5)
+
 
 func start_jumpscare(enemy: Node3D) -> void:
 	if jumpscare_active:
