@@ -2,8 +2,8 @@ extends Node3D
 
 @export var mesh_visibility_range := 90.0
 @export var mesh_visibility_margin := 10.0
-@export var practical_light_energy := 0.68
-@export var practical_light_range := 4.6
+@export var practical_light_energy := 0.48
+@export var practical_light_range := 4.0
 @export var max_practical_lights := 14
 @export var key_practical_shadow_count := 0
 
@@ -87,7 +87,7 @@ func _fix_room_surface_materials(mesh_instance: MeshInstance3D) -> void:
 		fixed_material.emission_enabled = is_lamp_surface
 		if is_lamp_surface:
 			fixed_material.emission = Color(1.0, 0.78, 0.52)
-			fixed_material.emission_energy_multiplier = 0.4
+			fixed_material.emission_energy_multiplier = 0.3
 		fixed_material.metallic = 0.0
 		fixed_material.roughness = 0.78 if is_lamp_surface else 0.65
 		fixed_material.disable_receive_shadows = false
