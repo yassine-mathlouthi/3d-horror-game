@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://du3r3t22vlk2s" path="res://scenes/key.tscn" id="6_i7141"]
 [ext_resource type="Script" path="res://script/player/mobile_hud.gd" id="6_qfnet"]
 [ext_resource type="PackedScene" uid="uid://c3hcwrq4gs03t" path="res://scenes/item_list.tscn" id="7_4mrxx"]
+[ext_resource type="Script" path="res://script/inventory/quick_slots.gd" id="quick_slots"]
 [ext_resource type="PackedScene" uid="uid://bvrfbfh5lh5qv" path="res://scenes/enemy.tscn" id="7_7r4gi"]
 [ext_resource type="PackedScene" uid="uid://cda61aij20use" path="res://scenes/abandoned_house.scn" id="7_i7141"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
@@ -94,6 +95,14 @@ transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 9.85646, 2.7454152, -25
 [node name="Features" type="Node3D" parent="." unique_id=1020822677]
 
 [node name="Inventory" parent="Features" unique_id=1925930895 instance=ExtResource("7_4mrxx")]
+
+[node name="QuickSlots" type="CanvasLayer" parent="Features"]
+
+[node name="Slots" type="Control" parent="Features/QuickSlots"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("quick_slots")
 
 [node name="MobileHUD" type="CanvasLayer" parent="Features"]
 script = ExtResource("6_qfnet")
