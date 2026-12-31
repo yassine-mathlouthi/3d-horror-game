@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://script/haunting.gd" id="director"]
+[ext_resource type="Script" path="res://script/items/telephone.gd" id="phone"]
+[ext_resource type="Script" path="res://script/basement_mirror.gd" id="mirror"]
+
+[node name="Haunting" type="Node3D"]
+script = ExtResource("director")
+
+[node name="Telephone" type="Area3D" parent="."]
+position = Vector3(1.12, 3.24, -27.805)
+script = ExtResource("phone")
+
+[node name="Mirror" type="MeshInstance3D" parent="."]
+position = Vector3(6.62, 3.34, -27.90)
+rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("mirror")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Subtitle" type="Label" parent="Overlay"]
+visible = false
+anchor_top = 0.8
+anchor_right = 1.0
+anchor_bottom = 0.8
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.89, 0.87, 0.79, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
