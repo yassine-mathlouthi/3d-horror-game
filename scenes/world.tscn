@@ -131,6 +131,18 @@ position = Vector3(0, 0, -28.975)
 depth = 1.63
 polygon = PackedVector2Array(6.94, 1.84, 11.86, -1.75, 11.86, -1.86, 6.94, 1.73)
 
+[node name="UpperStairs" type="StaticBody3D" parent="."]
+
+[node name="WalkableSlope" type="CollisionPolygon3D" parent="UpperStairs"]
+position = Vector3(0, 0, -28.975)
+depth = 1.63
+polygon = PackedVector2Array(7.76, 5.41, 12.6, 1.83, 12.6, 1.73, 7.76, 5.31)
+
+[node name="Landing" type="CollisionPolygon3D" parent="UpperStairs"]
+position = Vector3(0, 0, -28.975)
+depth = 1.63
+polygon = PackedVector2Array(4.9, 5.41, 7.76, 5.41, 7.76, 5.13, 4.9, 5.13)
+
 [node name="Doors" type="Node3D" parent="."]
 script = ExtResource("doors")
 
