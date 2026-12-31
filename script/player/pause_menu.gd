@@ -1,4 +1,5 @@
 extends "res://script/menu_frame.gd"
+const Guide := preload("res://script/player/control_guide.gd")
 @onready var player = get_node_or_null("../Player")
 @onready var title_screen := player == null
 var main_buttons: Array[Button]
@@ -101,19 +102,25 @@ func _draw_panel() -> void:
 	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
 	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
 	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
-	panel.draw_string(font, Vector2(9, 427), "ESC", 0, -1, 12, PAPER)
+	var touch := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	panel.draw_string(font, Vector2(9, 427), "TAP" if touch else "ESC", 0, -1, 12, PAPER)
 	var hint := "Quit game" if title_screen else "Return to game"
 	panel.draw_string(font, Vector2(53, 427), "Back" if back.visible else hint, 0, -1, 13, MUTED)
 	if confirm.visible:
 		var message := "Exit the game?" if title_screen else "Current progress will be lost."
 		panel.draw_string(font, Vector2(0, 186), message, 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
-		var keys := ["W A S D", "Mouse", "Shift", "Space", "E", "F", "L", "Tab", "1 2 3", "G"]
-		var actions := ["Move", "Look", "Run", "Jump", "Collect / Search / Hide", "Open / Close door", "Flashlight", "Inventory", "Equip / Stow", "Throw item"]
-		for i in keys.size():
-			var y := 172 + i * 17
-			panel.draw_string(font, Vector2(0, y), keys[i], 0, -1, 15, PAPER)
-			panel.draw_string(font, Vector2(112, y), actions[i], 0, -1, 15, MUTED)
+		var y := 162
+		for command in Guide.COMMANDS.values():
+			var binding: String = command[1 if touch else 0]
+			if binding.is_empty():
+				continue
+			panel.draw_string(font, Vector2(0, y), binding, 0, -1, 14, PAPER)
+			panel.draw_string(font, Vector2(92, y), command[2], 0, -1, 14, MUTED)
+			y += 14
+		if not touch:
+			panel.draw_string(font, Vector2(0, y), "Hold H", 0, -1, 14, PAPER)
+			panel.draw_string(font, Vector2(92, y), "Show controls in game", 0, -1, 14, MUTED)
 
 
 func _open(next: Page) -> void:
