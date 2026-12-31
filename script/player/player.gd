@@ -112,7 +112,6 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		
-	# flash light logique 
 	if Input.is_action_just_pressed("flash"):
 		FLASH_BY_DEFAULT = !FLASH_BY_DEFAULT
 		_set_flashlight_visible(FLASH_BY_DEFAULT)
@@ -232,3 +231,4 @@ func _hide_from_first_person_camera(node: Node) -> void:
 
 func _set_flashlight_visible(visible: bool) -> void:
 	flashlight.visible = visible
+	flashlight_fill.visible = visible

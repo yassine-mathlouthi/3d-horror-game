@@ -4033,19 +4033,22 @@ fov = 92.0
 
 [node name="Flashlight" type="SpotLight3D" parent="camera_mount/Camera3D" unique_id=1737859977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0118174255)
-light_color = Color(1, 0.88, 0.68, 1)
-light_energy = 1.85
+light_color = Color(1, 0.97, 0.89, 1)
+light_energy = 2.5
 light_cull_mask = 1048573
-spot_range = 15.0
-spot_attenuation = 1.2
-spot_angle = 28.0
+shadow_enabled = true
+shadow_caster_mask = 1048573
+spot_range = 17.0
+spot_attenuation = 0.95
+spot_angle = 22.0
+spot_angle_attenuation = 1.6
 
 [node name="FlashlightFill" type="OmniLight3D" parent="camera_mount/Camera3D" unique_id=1534681239]
 visible = false
-light_color = Color(0.45, 0.55, 0.75, 1)
-light_energy = 0.38
+light_color = Color(0.88, 0.91, 1, 1)
+light_energy = 0.12
 light_cull_mask = 1048573
-omni_range = 8.5
+omni_range = 2.0
 omni_attenuation = 2.0
 
 [node name="EyesCast" type="RayCast3D" parent="camera_mount" unique_id=67409832]
