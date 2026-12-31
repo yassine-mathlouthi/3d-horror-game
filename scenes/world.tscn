@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c3hcwrq4gs03t" path="res://scenes/item_list.tscn" id="7_4mrxx"]
 [ext_resource type="Script" path="res://script/inventory/quick_slots.gd" id="quick_slots"]
 [ext_resource type="Script" path="res://script/items/house_doors.gd" id="doors"]
+[ext_resource type="Script" path="res://script/house_ambience.gd" id="house_ambience"]
 [ext_resource type="PackedScene" uid="uid://bvrfbfh5lh5qv" path="res://scenes/enemy.tscn" id="7_7r4gi"]
 [ext_resource type="PackedScene" uid="uid://cda61aij20use" path="res://scenes/abandoned_house.scn" id="7_i7141"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
@@ -86,6 +87,15 @@ directional_shadow_max_distance = 36.0
 [node name="Player" parent="." unique_id=1287160351 instance=ExtResource("5_71j4m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.730128, 2.5242803, -13.752009)
 collision_mask = 1
+
+[node name="HouseAmbience" type="AudioStreamPlayer3D" parent="."]
+bus = &"Effects"
+max_db = -9.0
+max_distance = 32.0
+script = ExtResource("house_ambience")
+
+[node name="Interval" type="Timer" parent="HouseAmbience"]
+one_shot = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 
