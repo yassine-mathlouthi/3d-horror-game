@@ -12,7 +12,7 @@ const Menu := preload("res://script/menu_frame.gd")
 @export_group("Low stamina")
 @export_range(5, 90, 1, "suffix:%") var red_percent := 25.0
 @export_range(-60, 0, 1, "suffix:dB") var heartbeat_db := -5.0
-@export_range(0.1, 3, 0.1, "suffix:s") var heartbeat_fade_in := 0.7
+@export_range(0.1, 3, 0.1, "suffix:s") var heartbeat_fade_in := 0.4
 @export_range(0.1, 4, 0.1, "suffix:s") var heartbeat_fade_out := 1.5
 
 var remaining := 1.0
@@ -63,7 +63,8 @@ func _update_heartbeat(delta: float) -> void:
 		return
 
 	var stress := maxf(0.0, 1.0 - remaining / threshold)
-	heartbeat.pitch_scale = 1.0 + stress * 0.2
+	# The loop averages 111 BPM; rise from 94 to 140 under strain.
+	heartbeat.pitch_scale = lerpf(0.85, 1.26, stress)
 	var peak := db_to_linear(heartbeat_db - 4.0 * (1.0 - stress))
 	heartbeat.volume_linear = peak * smoothstep(0.0, 1.0, _heartbeat_gain)
 	if not heartbeat.playing:
