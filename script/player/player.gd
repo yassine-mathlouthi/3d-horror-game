@@ -3,6 +3,7 @@ extends CharacterBody3D
 signal jumpscare_started
 
 const Door := preload("res://script/items/door.gd")
+const KeyPickup := preload("res://script/items/key.gd")
 var touch_enabled := false
 
 const JUMP_VELOCITY := 4.5
@@ -292,6 +293,8 @@ func _handle_interaction() -> void:
 			collider.use_by_player(self)
 	elif collider.has_method("interact"):
 		key_text.text = "Tap USE to collect" if touch_enabled else "[E]  Collect"
+		if collider is KeyPickup:
+			key_text.text += " " + collider.key_name
 		key_text.show()
 		if Input.is_action_just_pressed("interact"):
 			collider.interact()

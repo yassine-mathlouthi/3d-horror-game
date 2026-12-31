@@ -92,7 +92,12 @@ collision_mask = 1
 [node name="Items" type="Node3D" parent="." unique_id=67392854]
 
 [node name="Key_living_room" parent="Items" unique_id=716253562 instance=ExtResource("6_i7141")]
-transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 9.85646, 2.7454152, -25.00177)
+position = Vector3(9.86, 2.74, -23.6)
+key_name = "Basement Key"
+
+[node name="Key_west_hall" parent="Items" instance=ExtResource("6_i7141")]
+position = Vector3(-2.77, 2.585, -27.43)
+key_name = "Upstairs Key"
 
 [node name="Features" type="Node3D" parent="." unique_id=1020822677]
 
@@ -145,6 +150,10 @@ polygon = PackedVector2Array(4.9, 5.41, 7.76, 5.41, 7.76, 5.13, 4.9, 5.13)
 
 [node name="Doors" type="Node3D" parent="."]
 script = ExtResource("doors")
+locks = Dictionary[StringName, String]({
+&"Marco_P_001": "Basement Key",
+&"Marco_P": "Upstairs Key"
+})
 
 [node name="EnemyPatrolPoints" type="Node3D" parent="." unique_id=997512508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7691197, 0)
