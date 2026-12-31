@@ -33,6 +33,22 @@ func set_house_power(level: float) -> void:
 		bulb.emission_energy_multiplier = LAMP_GLOW * level
 
 
+func is_dark_at(point: Vector3) -> bool:
+	for i in mini(max_practical_lights, _lights.size()):
+		var light := _lights[i]
+		if not light.visible or light.light_energy < 0.2:
+			continue
+		var offset := point - light.global_position
+		if offset.length_squared() > practical_light_range * practical_light_range * 0.55:
+			continue
+		if light is SpotLight3D and -light.global_basis.z.dot(offset.normalized()) < cos(deg_to_rad(light.spot_angle)):
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(point, light.global_position, 1)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	return true
+
+
 func _light_energy(light: Light3D) -> float:
 	return practical_light_energy * (1.15 if light is SpotLight3D else 1.0)
 
