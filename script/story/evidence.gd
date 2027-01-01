@@ -2,7 +2,7 @@ extends Area3D
 
 const DIAL := preload("res://assets/story/dial.webp")
 const PAGE := preload("res://assets/story/page.webp")
-const TAPE := preload("res://assets/story/tape.webp")
+const TapeProps := preload("res://script/story/tape_props.gd")
 const FILES := {
 	"home": {"title": "Margaret’s warning", "kind": "Diary", "prop": PAGE},
 	"wash": {
@@ -15,9 +15,9 @@ const FILES := {
 	},
 	"diary": {"title": "Adrian’s confession", "kind": "Diary", "prop": PAGE},
 	"letter": {"title": "Margaret’s last letter", "kind": "Diary", "prop": PAGE},
-	"relay": {"title": "Experiment nine", "kind": "Recording", "prop": TAPE},
-	"last": {"title": "Adrian’s last recording", "kind": "Recording", "prop": TAPE},
-	"zero": {"title": "Experiment zero", "kind": "Recording", "prop": TAPE},
+	"relay": {"title": "Experiment nine", "kind": "Recording"},
+	"last": {"title": "Adrian’s last recording", "kind": "Recording"},
+	"zero": {"title": "Experiment zero", "kind": "Recording"},
 }
 
 var id: String
@@ -25,16 +25,22 @@ var hour_hand: Node3D
 var minute_hand: Node3D
 
 
+static func make_prop(key: String, width: float) -> Node3D:
+	if key in TapeProps.TAPES:
+		return TapeProps.tape(key, width)
+	var prop := Sprite3D.new()
+	prop.texture = DIAL if key == "clock" else FILES[key].prop
+	prop.pixel_size = width / prop.texture.get_width()
+	prop.double_sided = false
+	prop.modulate = Color(0.81, 0.79, 0.72)
+	prop.add_to_group(&"paper_props")
+	return prop
+
+
 func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 0
-	var prop := Sprite3D.new()
-	prop.texture = DIAL if id == "clock" else FILES[id].prop
-	prop.pixel_size = (0.63 if id == "clock" else 0.32) / prop.texture.get_width()
-	prop.double_sided = false
-	prop.modulate = Color(0.81, 0.79, 0.72)
-	add_child(prop)
-	prop.add_to_group(&"paper_props")
+	add_child(make_prop(id, 0.63 if id == "clock" else 0.32))
 	var hit := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(0.71, 0.71, 0.12) if id == "clock" else Vector3(0.48, 0.53, 0.14)

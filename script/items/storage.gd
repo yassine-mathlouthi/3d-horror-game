@@ -14,7 +14,7 @@ var moving := false
 var opened := false
 var looted := false
 var evidence_id := ""
-var hidden_item: Sprite3D
+var hidden_item: Node3D
 @onready var story = $"../../Investigation"
 var front := Node3D.new()
 var cell: Node3D
@@ -120,12 +120,10 @@ func _has_evidence() -> bool:
 
 func conceal(id: String) -> void:
 	evidence_id = id
-	hidden_item = Sprite3D.new()
-	hidden_item.texture = preload("res://script/story/evidence.gd").FILES[id].prop
-	hidden_item.pixel_size = 0.24 / hidden_item.texture.get_width()
+	hidden_item = preload("res://script/story/evidence.gd").make_prop(id, 0.21)
 	if kind == Kind.DRAWER:
 		front.add_child(hidden_item)
-		hidden_item.rotation.x = -PI / 2
+		hidden_item.rotation.x -= PI / 2
 		hidden_item.position = Vector3(0.23, 0.02, -0.16)
 	else:
 		add_child(hidden_item)

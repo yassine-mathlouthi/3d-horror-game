@@ -1,0 +1,10 @@
+FREE PSX Shader Kit for Godot 4 - License
+Copyright (c) 2026 LESED (lesed.itch.io)
+
+1. Free for personal and commercial projects: games (jam games too), videos, streams and apps.
+2. The shader and script code may be changed and shipped inside your games.
+3. You may not sell or share the kit itself, alone or modified, including in other asset or shader packs.
+4. The sample models and textures are a preview of PSX Found Footage Props; use them in your projects under the same rules.
+5. You may not use the files to train or fine-tune generative AI models, or claim them as your own original work.
+6. Credit ("PSX shaders by LESED - lesed.itch.io") is appreciated but not required.
+7. The files are provided "as is", without warranty of any kind.
