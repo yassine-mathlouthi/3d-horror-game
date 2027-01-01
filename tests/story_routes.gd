@@ -1,0 +1,132 @@
+extends Node
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	# An interrupted coroutine (including an assertion) must fail in CI.
+	get_tree().create_timer(30, true, false, true).timeout.connect(get_tree().quit.bind(1))
+	var world = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	var story = world.get_node("Investigation")
+	var journal = story.journal
+	var phone = world.get_node("Haunting/Telephone")
+	var radio = world.get_node("Haunting/Radio")
+	var west = world.get_node("Survival/WestCupboard")
+	var east = world.get_node("Survival/EastDrawer")
+	var voice = load("res://script/story/voice.gd")
+	for locale in ["ar", "en"]:
+		TranslationServer.set_locale(locale)
+		assert(Language.arabic == (locale == "ar"))
+		assert(tr("SETTINGS") == ("الإعدادات" if locale == "ar" else "SETTINGS"))
+		for id in journal.Evidence.FILES:
+			journal.read_entry(id)
+			await get_tree().process_frame
+			for child in journal.sheet.get_children():
+				if child is Label and child.position.y < 200:
+					assert(child.get_rect().end.y < 925, id + " overflows the notebook")
+		journal.open_clock()
+		journal.close()
+	var director = world.get_node("Haunting")
+	director.begin()
+	assert(director.call_id == "call1")
+	director.next_ring = 0.0
+	story.player.controls_enabled = true
+	director._physics_process(0.25)
+	assert(phone.ringing and phone.pending_call == "call1")
+	phone.use_by_player(story.player)
+	await get_tree().process_frame
+	world.get_node("Haunting/CallDialog")._close()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert(phone.pending_call.is_empty())
+	assert(is_inf(director.next_ring))
+	assert(not story.submit())
+	assert(radio.available() == 2)
+	for number in [1, 2]:
+		radio.transmit()
+		assert(radio.station == number)
+		radio.silence()
+	story.inspect("zero")
+	story.inspect("letter")
+	assert(story.found.is_empty())
+	story.inspect("home")
+	story.inspect("wash")
+	assert(radio.available() == 3)
+	radio.transmit()
+	assert(radio.station == 3)
+	radio.silence()
+	story.upstairs.required_key = ""
+	journal.close()
+	east.use_by_player(story.player)
+	await get_tree().create_timer(0.5).timeout
+	assert(east.opened and east.cell.visible and not east.hidden_item.visible)
+	east.use_by_player(story.player)
+	assert(east.looted)
+	east.use_by_player(story.player)
+	await get_tree().create_timer(0.5).timeout
+	assert(east._locked())
+	west.use_by_player(story.player)
+	await get_tree().create_timer(0.7).timeout
+	assert(west.opened and not west.hidden_item.visible)
+	for id in ["owner", "diary", "relay"]:
+		story.inspect(id)
+	assert(director.call_id == "call2")
+	var scheduled: float = director.next_ring
+	story.inspect("diary")
+	assert(director.next_ring == scheduled)
+	assert(story.chapter == 2 and west.hidden_item.visible and not east.hidden_item.visible)
+	west.use_by_player(story.player)
+	assert("letter" in story.found)
+	story.adjust(3, 16)
+	assert(not story.submit())
+	story.adjust(0, 1)
+	var passed: bool = story.submit()
+	assert(passed and not story.submit())
+	assert(director.call_id == "call3" and radio.available() == 4)
+	story._advance(3)
+	story.inspect("last")
+	journal.close()
+	assert(not east._locked())
+	east.use_by_player(story.player)
+	await get_tree().create_timer(0.5).timeout
+	assert(east.hidden_item.visible)
+	assert(Inventory.has_item("Front Door Key"))
+	east.use_by_player(story.player)
+	assert("zero" in story.found)
+	for locale in ["ar", "en"]:
+		TranslationServer.set_locale(locale)
+		journal.open_log()
+		await get_tree().process_frame
+		for child in journal.sheet.get_children():
+			if child is Button and child.position.y >= 500 and child.position.y < 840:
+				assert(child.size.y <= 44, "Evidence rows overlap: %s" % child.size.y)
+		journal._pump()
+		journal.confirm_escape()
+	journal.close()
+	radio.transmit()
+	assert(radio.station == 4)
+	await get_tree().process_frame
+	radio.silence()
+	Engine.time_scale = 30
+	for route in ["freedom", "sacrifice", "replacement"]:
+		if route == "sacrifice":
+			story.found.erase("zero")
+		elif route == "replacement":
+			story.found.append("zero")
+			TranslationServer.set_locale("ar")
+		await journal._finish(route == "freedom")
+		assert(journal.sheet.get_child(0).caption.text == journal.sheet.get_child(0).ENDINGS[route][1])
+		print("ENDING ", route)
+	for locale in ["en", "ar"]:
+		TranslationServer.set_locale(locale)
+		for id in voice.SCRIPT.data:
+			assert(voice._audio_locale(id) == locale, "Missing audio: %s/%s" % [locale, id])
+			var cues: Array = voice.cues(id)
+			assert(voice.lines(id).size() == cues.size())
+			assert(voice.clip(id).get_length() > cues[-1])
+			for i in range(1, cues.size()):
+				assert(cues[i] > cues[i - 1])
+	print("Both locales, 03:17 and all endings passed.")
+	world.queue_free()
+	await get_tree().process_frame
+	get_tree().quit()
