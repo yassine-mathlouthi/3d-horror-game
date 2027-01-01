@@ -3,6 +3,10 @@ extends EditorScenePostImport
 
 
 func _post_import(scene: Node) -> Object:
+	var body: MeshInstance3D = scene.get_node("MonsterPSX_Rig/Skeleton3D/MonsterPSX")
+	var material := body.get_active_material(0) as StandardMaterial3D
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	material.roughness = 0.92
 	var player: AnimationPlayer = scene.get_node("AnimationPlayer")
 	for clip in [&"MonsterPSX_Rig|Idle_Watchful", &"MonsterPSX_Rig|Walk_Nervous", &"MonsterPSX_Rig|Run_Frantic"]:
 		var animation := player.get_animation(clip)
