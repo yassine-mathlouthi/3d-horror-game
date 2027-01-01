@@ -107,7 +107,7 @@ func inspect(id: String) -> void:
 			exit.blocked_prompt = ""
 			exit.required_key = "Front Door Key"
 			exit.exit_ready = true
-			Inventory.add_item("Front Door Key", preload("res://assets/Icons/brass_key.svg"), preload("res://scenes/held_key.tscn"))
+			Inventory.add_item("Front Door Key", preload("res://assets/Key/front.png"), preload("res://scenes/held_front_key.tscn"))
 	journal.read_entry(id, true)
 
 
