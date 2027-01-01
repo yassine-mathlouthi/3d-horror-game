@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/awakening.tscn" id="awakening"]
 [ext_resource type="Script" path="res://script/survival.gd" id="survival"]
+[ext_resource type="Script" path="res://script/blood_trails.gd" id="blood_trails"]
 [ext_resource type="PackedScene" path="res://scenes/haunting.tscn" id="haunting"]
 [ext_resource type="PackedScene" path="res://scenes/investigation.tscn" id="investigation"]
 [ext_resource type="PackedScene" path="res://scenes/held_basement_key.tscn" id="basement_key"]
@@ -228,6 +229,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3416524, -4.986123, -9.469
 
 [node name="Survival" type="Node3D" parent="."]
 script = ExtResource("survival")
+
+[node name="BloodTrails" type="Node3D" parent="."]
+script = ExtResource("blood_trails")
 
 [node name="Haunting" parent="." instance=ExtResource("haunting")]
 
