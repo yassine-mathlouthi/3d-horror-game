@@ -22,7 +22,6 @@ const RUST := Color("79291f")
 var previous_mouse_mode: Input.MouseMode
 var reading := false
 var ended := false
-var at_bench := false
 
 
 func _ready() -> void:
@@ -162,8 +161,6 @@ func _paper(entry: bool) -> void:
 
 
 func open_log() -> void:
-	if not visible:
-		at_bench = false
 	_paper(false)
 	_write(story.title(), 57, 34, RUST)
 	_write(story.objective(), 136, 26)
@@ -174,27 +171,24 @@ func open_log() -> void:
 		note = "The pump test began on the hour. The photograph and tape nine give the time of failure."
 	if story.chapter >= 2 and "letter" not in story.found and "last" not in story.found:
 		note = "A line in the margin: “I left you a letter in the west cupboard. — M.”"
-	if story.found.has("last"):
+	if "last" in story.played:
 		note = "He was trying to keep me here. A brass tag on the key reads: EAST HALL · DRAWER."
-	if "zero" in story.found:
+	if "zero" in story.played:
 		note = "Twelve. How many times have I stood here with his key?"
 	_write(note, 304, 25)
 	_write(tr("Evidence   %d / %d") % [story.found.size(), Evidence.FILES.size()], 440, 30, RUST)
 	for i in story.found.size():
 		var id: String = story.found[i]
 		_link("%02d.   %s" % [i + 1, tr(Evidence.FILES[id].title)], 119, 500 + i * 44, 610, read_entry.bind(id))
-	if at_bench:
-		_link("Pump controls", 119, 856, 420, _pump)
 
 
-func read_entry(id: String, from_world := false) -> void:
-	if from_world:
-		at_bench = id == "last"
+func read_entry(id: String) -> void:
 	var entry: Dictionary = Evidence.FILES[id]
-	if entry.kind == "Recording":
-		_recording(id)
-		return
 	_paper(true)
+	if entry.kind == "Recording":
+		_write(entry.title, 58, 36, RUST)
+		_write("Use the TV beside the downstairs hall phone to listen to this tape.", 168, 28)
+		return
 	if entry.kind == "Diary":
 		var parts: Array = LETTERS.data[id][TranslationServer.get_locale()]
 		_write(parts[0], 67, 39, RUST)
@@ -209,7 +203,33 @@ func read_entry(id: String, from_world := false) -> void:
 		_write(caption, 589, 29)
 
 
-func _recording(id: String) -> void:
+func open_tv() -> void:
+	_begin()
+	sheet.add_child(DECK.instantiate())
+	_label("Hall TV", Vector2(425, 35), 460, 23, RED, true)
+	_label("Insert tape", Vector2(425, 78), 460, 46, PAPER, true)
+	var row := 0
+	var first: Button
+	for id in Evidence.TapeProps.TAPES:
+		if id not in story.found:
+			continue
+		var fresh: bool = id not in story.played
+		var title := tr(Evidence.FILES[id].title)
+		var caption := tr("New · %s") % title if fresh else title
+		var button := _button(caption, 425, 185 + row * 66, 460, _insert.bind(id), fresh)
+		button.size.y = 52
+		if not first or fresh:
+			first = button
+		row += 1
+	if row == 0:
+		_label("No tapes yet. Look in the upstairs room.", Vector2(425, 190), 460, 20, MUTED)
+	var leave := _button("Leave", 425, 457, 460, close)
+	(first if first else leave).grab_focus()
+
+
+func _insert(id: String) -> void:
+	if not story.play_tape(id):
+		return
 	_begin()
 	audio.stream = Voice.clip(id)
 	var deck = DECK.instantiate()
@@ -232,20 +252,18 @@ func _recording(id: String) -> void:
 	progress.add_theme_stylebox_override("fill", fill)
 	progress.size = Vector2(461, 4)
 	deck.setup(id, audio, counter, progress, transcript)
-	_button("Replay tape", 425, 365, 148, deck.play_page.bind(0), true)
+	_button("Replay tape", 425, 365, 148, deck.play_page.bind(0), true).grab_focus()
 	_button("Stop", 581, 365, 87, audio.stop)
 	for page in deck.page_count():
 		deck.section_buttons.append(_button(str(page + 1), 691 + page * 50, 365, 45, deck.play_page.bind(page)))
-	_button("Journal", 43, 457, 156, open_log)
+	_button("Eject tape", 43, 457, 156, open_tv)
 	_button("Close" if player.touch_enabled else "Close   [Esc]", 210, 457, 156, close)
-	if id == "last" and at_bench:
-		_label("Front door key recovered", Vector2(425, 460), 265, 16, MUTED)
-		_button("Pump controls", 700, 457, 186, _pump, true)
+	if id == "last":
+		_label("Front door key recovered", Vector2(425, 460), 461, 16, MUTED)
 	deck.play_page(0)
 
 
 func open_clock() -> void:
-	at_bench = false
 	_begin()
 	_label("HALL CLOCK    /    VALE HOUSE", Vector2(40, 28), 540, 19, RED, true)
 	var dial := _picture(Evidence.DIAL, Rect2(45, 91, 357, 357))
@@ -286,12 +304,12 @@ func open_clock() -> void:
 	_button("Leave", 665, 457, 211, close)
 
 
-func _pump() -> void:
+func open_pump() -> void:
 	_begin()
 	_label("IV    /    THE LAST FLUSH", Vector2(80, 54), 720, 23, RED, true)
 	_label("The pump is still running.", Vector2(78, 115), 800, 58, PAPER, true)
 	var thought := "The key opens the front door. I can still walk away.\n\nHe says breaking the pump will keep the water here. With me."
-	if "zero" in story.found:
+	if "zero" in story.played:
 		thought = "He called it a transfer. If I break the pump, which one of us stays here?"
 	_label(thought, Vector2(80, 224), 755, 23)
 	_button("Return to the house", 80, 421, 336, close)
@@ -314,7 +332,7 @@ func _finish(escaped: bool) -> void:
 	sheet.self_modulate.a = 0
 	var ending := preload("res://script/story/ending.gd").new()
 	sheet.add_child(ending)
-	await ending.play(audio, escaped, "zero" in story.found)
+	await ending.play(audio, escaped, "zero" in story.played)
 	_button("Restart", 190, 425, 255, _leave.bind(Transition.WORLD))
 	_button("Main menu", 485, 425, 255, _leave.bind(ProjectSettings.get_setting("application/run/main_scene")))
 

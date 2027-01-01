@@ -151,7 +151,7 @@ func interaction_prompt(actor: CharacterBody3D) -> String:
 			return "Move closer to hide"
 		return "Hide in wardrobe" if actor.can_hide() else "Break line of sight first"
 	if _has_evidence():
-		return "Read folded letter" if evidence_id == "letter" else "Play hidden tape"
+		return "Read folded letter" if evidence_id == "letter" else "Take hidden tape"
 	if _locked():
 		return "Lower compartment locked"
 	if opened and cell.visible:

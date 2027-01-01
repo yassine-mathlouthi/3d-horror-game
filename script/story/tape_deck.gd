@@ -8,7 +8,7 @@ const OFF := preload("res://assets/story/lesed/screen_no_signal.png")
 const REVEAL_LINE := {"relay": 3, "last": 6, "zero": 0}
 const PAGE_SIZE := 4
 
-var screen := ShaderMaterial.new()
+@onready var television = $Stage/Television
 var audio: AudioStreamPlayer
 var reveal_at: float
 var channel: Texture2D
@@ -31,16 +31,15 @@ func setup(id: String, player: AudioStreamPlayer, timecode: Label, bar: Progress
 	cues = Voice.cues(id)
 	lines = Voice.lines(id)
 	reveal_at = cues[REVEAL_LINE[id]]
-	screen.shader = preload("res://assets/story/lesed/crt_screen.gdshader")
-	screen.set_shader_parameter("frames", STATIC)
-	screen.set_shader_parameter("snap_resolution", Vector2(768, 432))
-	screen.set_shader_parameter("brightness", 0.8)
-	Props.apply_materials($Stage/CRT, screen)
-	Props.apply_materials($Stage/VCR)
-	var tape := Props.tape(id, 0.21 if id == "zero" else 0.28)
-	tape.position = Vector3(0.21, 0.09, 0.37)
-	tape.rotation_degrees = Vector3(67, -12, -4)
+	var tape := Props.tape(id, 0.16 if id == "zero" else 0.23)
+	tape.position = Vector3(0.12, 0.18, 0.5)
+	tape.rotation_degrees = Vector3(60, -12, -4)
 	$Stage.add_child(tape)
+	var insert := create_tween().set_trans(Tween.TRANS_SINE)
+	insert.tween_property(tape, "position", Vector3(-0.104, 0.057, 0.36), 0.35)
+	insert.parallel().tween_property(tape, "rotation", Vector3.ZERO, 0.35)
+	insert.tween_property(tape, "position:z", 0.13, 0.27)
+	insert.tween_callback(tape.queue_free)
 
 
 func page_count() -> int:
@@ -68,13 +67,15 @@ func _finished() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not audio:
+		return
 	var seconds := audio.get_playback_position()
 	var next := STATIC if audio.playing else OFF
 	if audio.playing and seconds >= reveal_at and seconds < reveal_at + 2.4:
 		next = ENTITY
 	if next != channel:
 		channel = next
-		screen.set_shader_parameter("frames", channel)
+		television.tune(channel)
 	if audio.playing:
 		progress.value = seconds
 		var line := maxi(0, cues.bsearch(seconds, false) - 1)

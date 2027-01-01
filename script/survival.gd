@@ -3,7 +3,7 @@ extends Node3D
 const Storage := preload("res://script/items/storage.gd")
 # Only ground-floor surfaces on the unlocked side of both progression doors.
 const KEY_SITES := [
-	Vector3(-2.77, 2.585, -27.52), # Hall table
+	Vector3(-3.12, 2.585, -27.36), # Hall table, beside the VCR
 	Vector3(9.86, 2.74, -23.69), # Living room
 	Vector3(-2.15, 2.83, -32.55), # Bedroom desk
 	Vector3(-11.45, 2.71, -22.76), # Dining table

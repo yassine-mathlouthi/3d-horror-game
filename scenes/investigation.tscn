@@ -4,9 +4,39 @@
 [ext_resource type="Script" path="res://script/story/journal.gd" id="journal"]
 [ext_resource type="AudioStream" path="res://assets/audio/doors/latch.ogg" id="latch"]
 [ext_resource type="FontFile" path="res://assets/ui/pause/BebasNeue-Regular.ttf" id="font"]
+[ext_resource type="PackedScene" path="res://scenes/television.tscn" id="tv"]
+[ext_resource type="Script" path="res://script/story/tape_station.gd" id="station"]
+
+[sub_resource type="BoxShape3D" id="tv_hit"]
+size = Vector3(0.57, 0.61, 0.51)
 
 [node name="Investigation" type="Node3D"]
 script = ExtResource("story")
+
+[node name="TapeStation" type="Area3D" parent="."]
+position = Vector3(-2.69, 2.559, -27.42)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("station")
+
+[node name="Television" parent="TapeStation" instance=ExtResource("tv")]
+
+[node name="Hit" type="CollisionShape3D" parent="TapeStation"]
+position = Vector3(0, 0.315, 0.015)
+shape = SubResource("tv_hit")
+
+[node name="ScreenGlow" type="OmniLight3D" parent="TapeStation"]
+position = Vector3(0, 0.35, 0.31)
+light_color = Color(0.4, 0.61, 1, 1)
+light_energy = 0.35
+omni_range = 1.2
+
+[node name="Transport" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("latch")
+pitch_scale = 1.35
+volume_db = -11.0
+bus = &"Effects"
 
 [node name="Latch" type="AudioStreamPlayer" parent="."]
 process_mode = 3

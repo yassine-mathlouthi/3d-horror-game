@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://script/story/tape_deck.gd" id="deck"]
-[ext_resource type="PackedScene" path="res://assets/story/lesed/crt_tv_small.glb" id="tv"]
-[ext_resource type="PackedScene" path="res://assets/story/lesed/vcr.glb" id="vcr"]
+[ext_resource type="PackedScene" path="res://scenes/television.tscn" id="tv"]
 
 [node name="TapeDeck" type="SubViewportContainer"]
 offset_left = 8.0
@@ -35,9 +34,4 @@ rotation_degrees = Vector3(-21, 116, 0)
 light_color = Color(0.53, 0.73, 0.84, 1)
 light_energy = 1.8
 
-[node name="VCR" parent="Stage" instance=ExtResource("vcr")]
-scale = Vector3(1.22, 1.22, 1.22)
-position = Vector3(0, 0.015, 0.075)
-
-[node name="CRT" parent="Stage" instance=ExtResource("tv")]
-position = Vector3(0, 0.125, 0)
+[node name="Television" parent="Stage" instance=ExtResource("tv")]

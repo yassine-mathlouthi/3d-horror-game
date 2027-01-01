@@ -8,6 +8,7 @@ func _ready() -> void:
 	var world = load("res://scenes/world.tscn").instantiate()
 	add_child(world)
 	var story = world.get_node("Investigation")
+	var station = story.get_node("TapeStation")
 	var journal = story.journal
 	var phone = world.get_node("Haunting/Telephone")
 	var radio = world.get_node("Haunting/Radio")
@@ -22,16 +23,7 @@ func _ready() -> void:
 			journal.read_entry(id)
 			await get_tree().process_frame
 			if journal.Evidence.FILES[id].kind == "Recording":
-				var deck = journal.sheet.get_node("TapeDeck")
-				for page in deck.page_count():
-					deck.play_page(page)
-					await get_tree().process_frame
-					assert(deck.page == page)
-					assert(deck.transcript.get_rect().end.y <= deck.progress.position.y,
-						"%s %s page %d covers transport" % [locale, id, page])
-				journal.audio.stop()
-				await get_tree().process_frame
-				assert(deck.channel == deck.OFF)
+				assert(not journal.audio.playing and not journal.sheet.has_node("TapeDeck"))
 			for child in journal.sheet.get_children():
 				if child is Label and child.position.y < 200:
 					assert(child.get_rect().end.y < 925, id + " overflows the notebook")
@@ -49,6 +41,10 @@ func _ready() -> void:
 	world.get_node("Haunting/CallDialog")._close()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(-2.1, 3.45, -26.18),
+		station.global_position + Vector3.UP * 0.37, 5)
+	ray.collide_with_areas = true
+	assert(world.get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == station)
 	assert(phone.pending_call.is_empty())
 	assert(is_inf(director.next_ring))
 	assert(not story.submit())
@@ -60,6 +56,9 @@ func _ready() -> void:
 	story.inspect("zero")
 	story.inspect("letter")
 	assert(story.found.is_empty())
+	station.use_by_player(story.player)
+	assert(journal.visible and not journal.audio.playing)
+	journal.close()
 	story.inspect("home")
 	story.inspect("wash")
 	assert(radio.available() == 3)
@@ -79,8 +78,15 @@ func _ready() -> void:
 	west.use_by_player(story.player)
 	await get_tree().create_timer(0.7).timeout
 	assert(west.opened and not west.hidden_item.visible)
-	for id in ["owner", "diary", "relay"]:
+	for id in ["owner", "diary"]:
 		story.inspect(id)
+	journal.close()
+	story.inspect("relay")
+	assert(not journal.visible and story.chapter == 1 and story.has_unplayed_tape())
+	assert(story.get_node("relay").collision_layer == 0)
+	station.use_by_player(story.player)
+	get_viewport().gui_get_focus_owner().pressed.emit()
+	assert(journal.audio.playing and "relay" in story.played)
 	assert(director.call_id == "call2")
 	var scheduled: float = director.next_ring
 	story.inspect("diary")
@@ -95,7 +101,12 @@ func _ready() -> void:
 	assert(passed and not story.submit())
 	assert(director.call_id == "call3" and radio.available() == 4)
 	story._advance(3)
+	journal.close()
 	story.inspect("last")
+	assert(east._locked() and not story.exit.exit_ready and not journal.visible)
+	station.use_by_player(story.player)
+	get_viewport().gui_get_focus_owner().pressed.emit()
+	assert(story.exit.exit_ready)
 	journal.close()
 	assert(not east._locked())
 	east.use_by_player(story.player)
@@ -103,15 +114,32 @@ func _ready() -> void:
 	assert(east.hidden_item.visible)
 	assert(Inventory.has_item("Front Door Key"))
 	east.use_by_player(story.player)
-	assert("zero" in story.found)
+	assert("zero" in story.found and "zero" not in story.played)
 	for locale in ["ar", "en"]:
 		TranslationServer.set_locale(locale)
+		for id in journal.Evidence.TapeProps.TAPES:
+			station.use_by_player(story.player)
+			journal._insert(id)
+			var deck = journal.sheet.get_node("TapeDeck")
+			for page in deck.page_count():
+				deck.play_page(page)
+				await get_tree().process_frame
+				assert(deck.page == page)
+				assert(deck.transcript.get_rect().end.y <= deck.progress.position.y,
+					"%s %s page %d covers transport" % [locale, id, page])
+			journal.audio.stop()
+			await get_tree().process_frame
+			assert(deck.channel == deck.OFF)
+			journal.close()
+		assert(story.played.size() == 3 and not story.has_unplayed_tape())
 		journal.open_log()
 		await get_tree().process_frame
 		for child in journal.sheet.get_children():
 			if child is Button and child.position.y >= 500 and child.position.y < 840:
 				assert(child.size.y <= 44, "Evidence rows overlap: %s" % child.size.y)
-		journal._pump()
+		journal.close()
+		story.inspect("last")
+		assert(journal.visible and not journal.audio.playing)
 		journal.confirm_escape()
 	journal.close()
 	radio.transmit()
@@ -121,9 +149,9 @@ func _ready() -> void:
 	Engine.time_scale = 30
 	for route in ["freedom", "sacrifice", "replacement"]:
 		if route == "sacrifice":
-			story.found.erase("zero")
+			story.played.erase("zero")
 		elif route == "replacement":
-			story.found.append("zero")
+			story.played.append("zero")
 			TranslationServer.set_locale("ar")
 		await journal._finish(route == "freedom")
 		assert(journal.sheet.get_child(0).caption.text == journal.sheet.get_child(0).ENDINGS[route][1])
@@ -138,6 +166,11 @@ func _ready() -> void:
 			for i in range(1, cues.size()):
 				assert(cues[i] > cues[i - 1])
 	print("Both locales, 03:17 and all endings passed.")
+	Engine.time_scale = 1
+	get_tree().paused = false
+	journal.audio.stop()
 	world.queue_free()
+	await get_tree().process_frame
+	await get_tree().physics_frame
 	await get_tree().process_frame
 	get_tree().quit()

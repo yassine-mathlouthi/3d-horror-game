@@ -23,6 +23,7 @@ const FILES := {
 var id: String
 var hour_hand: Node3D
 var minute_hand: Node3D
+var prop: Node3D
 
 
 static func make_prop(key: String, width: float) -> Node3D:
@@ -40,7 +41,8 @@ static func make_prop(key: String, width: float) -> Node3D:
 func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 0
-	add_child(make_prop(id, 0.63 if id == "clock" else 0.32))
+	prop = make_prop(id, 0.63 if id == "clock" else 0.32)
+	add_child(prop)
 	var hit := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(0.71, 0.71, 0.12) if id == "clock" else Vector3(0.48, 0.53, 0.14)
@@ -51,6 +53,36 @@ func _ready() -> void:
 		minute_hand = _hand(0.215, 0.009)
 	else:
 		add_to_group(&"evidence")
+
+
+func collect_tape() -> void:
+	prop.hide()
+	if id != "last":
+		collision_layer = 0
+		return
+	# The final tape covers the pump cut-off at the workbench.
+	var plate := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.25, 0.31, 0.04)
+	plate.mesh = box
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color("484944")
+	plate.material_override = metal
+	add_child(plate)
+	var button := MeshInstance3D.new()
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.074
+	cap.bottom_radius = 0.074
+	cap.height = 0.06
+	button.mesh = cap
+	button.rotation.x = PI / 2
+	button.position.z = 0.04
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color("ac2014")
+	red.emission_enabled = true
+	red.emission = Color("641307")
+	button.material_override = red
+	add_child(button)
 
 
 func _hand(length: float, width: float) -> Node3D:
@@ -76,6 +108,10 @@ func set_time(hour: int, minute: int) -> void:
 func interaction_prompt(_actor: CharacterBody3D) -> String:
 	if id == "clock":
 		return "Examine hall clock"
+	if id in TapeProps.TAPES:
+		if id not in get_parent().found:
+			return "Take tape"
+		return "Pump controls" if id in get_parent().played else "Play the tape on the hall TV first"
 	return "Inspect " + FILES[id].kind.to_lower()
 
 

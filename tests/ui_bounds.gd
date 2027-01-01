@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(world)
 	var pause = world.get_node("PauseMenu")
 	var journal = world.get_node("Investigation/Journal")
+	journal.story.found.assign(journal.Evidence.FILES.keys())
 	var inventory = world.get_node("Features/Inventory")
 	get_tree().paused = true
 	for locale in ["ar", "en", "ar"]:
@@ -56,7 +57,7 @@ func _ready() -> void:
 				journal.read_entry(id)
 				await get_tree().process_frame
 				_check(journal.sheet)
-			for action in [journal.open_log, journal.open_clock, journal._pump, journal.confirm_escape]:
+			for action in [journal.open_log, journal.open_clock, journal.open_pump, journal.confirm_escape, journal.open_tv, journal._insert.bind("relay")]:
 				action.call()
 				await get_tree().process_frame
 				_check(journal.sheet)

@@ -12,6 +12,7 @@ const CHAPTERS := ["I   /   Awakening", "II   /   The Forgotten Past", "III   / 
 @onready var exit = $"../Doors/Door_Marco_P_014"
 @onready var journal = $Journal
 var found: Array[String] = []
+var played: Array[String] = []
 var chapter := 0
 var solved := false
 var hour := 12
@@ -60,13 +61,21 @@ func objective() -> String:
 	if chapter == 1:
 		if not upstairs.required_key.is_empty():
 			return "Find the Upstairs Key on a downstairs table. Equip it and unlock the room across the upstairs landing."
+		if "relay" in found and "owner" in found and "diary" in found:
+			return "Play Experiment nine on the TV beside the downstairs hall phone."
+		if "relay" in found:
+			return "Inspect the photograph and diary upstairs before returning to the hall TV."
 		return "Inspect the photograph, diary and tape on the back wall of the upstairs room."
 	if chapter == 2:
 		if not solved:
 			return "Use the test records to set the clock beside the downstairs phone."
 		return "Equip the Basement Key and open the door beside the mirror. Look on downstairs tables if you still need the key."
 	if not found.has("last"):
-		return "Descend the stairs. Play the tape at the basement workbench."
+		return "Collect the tape at the basement workbench."
+	if "last" not in played:
+		return "Play Adrian’s last recording on the TV beside the hall phone."
+	if "zero" in found and "zero" not in played:
+		return "Take the hidden tape to the hall TV before deciding what to do."
 	return "Equip the Front Door Key to escape, or return to the workbench and destroy the pump."
 
 
@@ -78,10 +87,14 @@ func _advance(next: int) -> void:
 
 
 func announce() -> void:
+	_notice(tr(title()) + "    ·    " + tr("LOG" if player.touch_enabled else "[J] Journal"))
+
+
+func _notice(message: String) -> void:
 	if announcement:
 		announcement.kill()
 	var label: Label = $Notice/Chapter
-	label.text = tr(title()) + "    ·    " + tr("LOG" if player.touch_enabled else "[J] Journal")
+	label.text = message
 	label.show()
 	announcement = create_tween()
 	announcement.tween_property(label, "modulate:a", 1.0, 0.4).from(0.0)
@@ -97,23 +110,56 @@ func inspect(id: String) -> void:
 		return
 	if not available(id):
 		return
-	if id not in found:
-		found.append(id)
-		$"../Haunting".discover_evidence(id)
-		if id in ["home", "wash"]:
-			upstairs.blocked_prompt = ""
-			_advance(1)
-		if id == "diary":
-			$"../Haunting".schedule_call("call2")
-		if OFFICE.all(func(key): return key in found):
-			_advance(2)
-		if id == "last":
-			exit.blocked_prompt = ""
-			exit.required_key = "Front Door Key"
-			exit.exit_ready = true
-			Inventory.add_item("Front Door Key", preload("res://assets/Key/front.png"), preload("res://scenes/held_front_key.tscn"))
-		progressed.emit()
-	journal.read_entry(id, true)
+	if id in found:
+		if id == "last" and id in played:
+			journal.open_pump()
+		elif id not in Evidence.TapeProps.TAPES:
+			journal.read_entry(id)
+		return
+	found.append(id)
+	$"../Haunting".discover_evidence(id)
+	if id in ["home", "wash"]:
+		upstairs.blocked_prompt = ""
+		_advance(1)
+	if id == "diary":
+		$"../Haunting".schedule_call("call2")
+	if id in Evidence.TapeProps.TAPES:
+		if has_node(id):
+			get_node(id).collect_tape()
+		$Transport.play()
+		_notice(tr("Tape collected. Use the TV by the hall phone."))
+	else:
+		journal.read_entry(id)
+	_update_progress()
+
+
+func has_unplayed_tape() -> bool:
+	for id in Evidence.TapeProps.TAPES:
+		if id in found and id not in played:
+			return true
+	return false
+
+
+func play_tape(id: String) -> bool:
+	if id not in found or id not in Evidence.TapeProps.TAPES:
+		return false
+	$Transport.play()
+	if id in played:
+		return true
+	played.append(id)
+	if id == "last":
+		exit.blocked_prompt = ""
+		exit.required_key = "Front Door Key"
+		exit.exit_ready = true
+		Inventory.add_item("Front Door Key", preload("res://assets/Key/front.png"), preload("res://scenes/held_front_key.tscn"))
+	_update_progress()
+	return true
+
+
+func _update_progress() -> void:
+	if "relay" in played and OFFICE.all(func(key): return key in found):
+		_advance(2)
+	progressed.emit()
 
 
 func available(id: String) -> bool:
@@ -123,7 +169,7 @@ func available(id: String) -> bool:
 		"last":
 			return chapter >= 3
 		"zero":
-			return "last" in found
+			return "last" in played
 	return id in Evidence.FILES
 
 
