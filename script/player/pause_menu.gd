@@ -58,12 +58,12 @@ func _ready() -> void:
 func _size_buttons() -> void:
 	for button in main_buttons + [back, confirm]:
 		button.add_theme_font_size_override("font_size", 21 if not title_screen or Language.arabic else 24)
-		button.size.y = 52 if title_screen else 45
+		button.size = Vector2(304, 52 if title_screen else 45)
 	for i in settings_buttons.size():
 		var button := settings_buttons[i]
 		button.position.y = 151 + 45 * i
 		button.add_theme_font_size_override("font_size", 19)
-		button.size.y = 43
+		button.size = Vector2(304, 43)
 
 
 func _toggle_language() -> void:
@@ -125,9 +125,12 @@ func _draw_panel() -> void:
 	var heading_size := 120 if title == "PAUSED" else 94
 	if Language.arabic:
 		heading_size = 48
-	panel.draw_string(DISPLAY, Vector2(-3, 115), tr(title), 0, -1, heading_size, PAPER)
-	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
-	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
+	var divider := 110 if page == Page.CONTROLS else 144
+	if page == Page.CONTROLS:
+		heading_size = 40 if Language.arabic else 70
+	panel.draw_string(DISPLAY, Vector2(-3, divider - 29), tr(title), 0, -1, heading_size, PAPER)
+	panel.draw_line(Vector2(0, divider), Vector2(304, divider), Color("414445"))
+	panel.draw_line(Vector2(0, divider), Vector2(48, divider), SIGNAL, 2)
 	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
 	var touch := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 	panel.draw_string(font, Vector2(9, 427), tr("TAP") if touch else "ESC", 0, -1, 12, PAPER)
@@ -137,14 +140,14 @@ func _draw_panel() -> void:
 		var message := "Exit the game?" if title_screen else "Current progress will be lost."
 		panel.draw_string(font, Vector2(0, 186), tr(message), 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
-		var y := 158
+		var y := 128
 		for command in Guide.COMMANDS.values():
 			var binding: String = command[1 if touch else 0]
 			if binding.is_empty():
 				continue
-			panel.draw_string(font, Vector2(0, y), tr(binding), 0, -1, 14, PAPER)
+			panel.draw_string(font, Vector2(0, y), tr(binding), 0, -1, 14, PAPER, 0, TextServer.DIRECTION_LTR)
 			panel.draw_string(font, Vector2(92, y), tr(command[2]), 0, -1, 14, MUTED)
-			y += 13
+			y += 16
 		if not touch:
 			panel.draw_string(font, Vector2(0, y), "H", 0, -1, 14, PAPER)
 			panel.draw_string(font, Vector2(92, y), tr("Toggle controls"), 0, -1, 14, MUTED)
@@ -159,6 +162,7 @@ func _open(next: Page) -> void:
 		button.visible = page == Page.SETTINGS
 	confirm.text = "RESTART" if page == Page.RESTART else "QUIT GAME"
 	back.text = "CANCEL" if confirm.visible else "BACK"
+	back.position.y = 350 if page == Page.CONTROLS else 338
 	back.show()
 	if page == Page.SETTINGS:
 		settings_buttons[0].grab_focus()

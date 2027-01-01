@@ -17,19 +17,19 @@ func play(player: AudioStreamPlayer, escaped: bool, heard_zero: bool) -> void:
 	audio = player
 	var id := "freedom" if escaped else ("replacement" if heard_zero else "sacrifice")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(image)
 	image.texture = load("res://assets/story/%s.webp" % id)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.size = Vector2(664, 415)
 	image.position = Vector2(133, 0)
 	image.pivot_offset = image.size / 2
-	add_child(image)
+	add_child(caption)
 	caption.size = Vector2(870, 80)
 	caption.position = Vector2(30, 438)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.add_theme_font_size_override("font_size", 25)
 	caption.add_theme_color_override("font_color", Menu.PAPER)
-	add_child(caption)
 	var reveal := create_tween().set_parallel()
 	reveal.tween_property(image, "modulate:a", 1.0, 1.5).from(0.0)
 	reveal.tween_property(image, "scale", Vector2.ONE * 1.09, 12.0)
@@ -57,6 +57,7 @@ func play(player: AudioStreamPlayer, escaped: bool, heard_zero: bool) -> void:
 	caption.position.y = 235
 	caption.text = ENDINGS[id][1]
 	var title := Label.new()
+	add_child(title)
 	title.text = ENDINGS[id][0]
 	title.position.y = 122
 	title.size.x = size.x
@@ -64,7 +65,6 @@ func play(player: AudioStreamPlayer, escaped: bool, heard_zero: bool) -> void:
 	title.add_theme_font_override("font", Menu.DISPLAY)
 	title.add_theme_font_size_override("font_size", 42 if Language.arabic else 62)
 	title.add_theme_color_override("font_color", Menu.SIGNAL)
-	add_child(title)
 	await create_tween().tween_property(self, "modulate:a", 1, 1.0).finished
 	if id == "replacement":
 		await get_tree().create_timer(3).timeout

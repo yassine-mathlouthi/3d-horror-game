@@ -4079,6 +4079,7 @@ mouse_filter = 2
 script = ExtResource("control_guide")
 
 [node name="Endurance" type="Control" parent="CanvasLayer"]
+layout_direction = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 22.0
@@ -4093,6 +4094,7 @@ stream = ExtResource("heartbeat")
 bus = &"Effects"
 
 [node name="FpsLabel" type="Label" parent="CanvasLayer" unique_id=267957753]
+layout_direction = 2
 unique_name_in_owner = true
 offset_left = 12.0
 offset_top = 10.0

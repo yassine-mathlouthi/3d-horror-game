@@ -83,25 +83,25 @@ func _begin(on_paper := false) -> void:
 
 func _label(text: String, at: Vector2, width: float, size: int, tint := PAPER, display := false) -> Label:
 	var label := Label.new()
-	label.position = at
+	sheet.add_child(label)
 	label.size.x = width
+	label.position = at
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.text = text
 	label.add_theme_color_override("font_color", tint)
 	label.add_theme_font_size_override("font_size", roundi(size * 0.72) if display and Language.arabic else size)
 	if Language.arabic:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if not display:
+			label.add_theme_constant_override("line_spacing", -roundi(size * 0.6))
 	if display:
 		label.add_theme_font_override("font", Menu.DISPLAY)
-	sheet.add_child(label)
+	label.text = text
 	return label
 
 
 func _button(text: String, x: float, y: float, width: float, action: Callable, active := false) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.position = Vector2(x, y)
-	button.size = Vector2(width, 40)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", Menu.DISPLAY)
 	button.add_theme_font_size_override("font_size", 18)
@@ -115,6 +115,8 @@ func _button(text: String, x: float, y: float, width: float, action: Callable, a
 	button.add_theme_stylebox_override("pressed", hover)
 	button.pressed.connect(action)
 	sheet.add_child(button)
+	button.size = Vector2(width, 40)
+	button.position = Vector2(x, y)
 	return button
 
 
@@ -123,9 +125,9 @@ func _picture(image: Texture2D, bounds: Rect2) -> TextureRect:
 	picture.texture = image
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.position = bounds.position
-	picture.size = bounds.size
 	sheet.add_child(picture)
+	picture.size = bounds.size
+	picture.position = bounds.position
 	return picture
 
 
@@ -247,13 +249,13 @@ func open_clock() -> void:
 		dial.draw_circle(center, 7, Color("8b261a"))
 	)
 	_label("Time of failure", Vector2(455, 60), 435, 50, PAPER, true)
-	var message := _label("", Vector2(456, 145), 416, 20, MUTED)
+	var message := _label("", Vector2(456, 133), 416, 18, MUTED)
 	if story.solved:
 		message.text = "03:17 AM. The bolt is open."
 	elif story.chapter < 2:
 		message.text = "The reset instructions are missing. Find the test records in the locked upstairs room."
 	else:
-		var time := _label("", Vector2(455, 267), 425, 54, PAPER, true)
+		var time := _label("", Vector2(455, 267), 425, 48, PAPER, true)
 		time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var adjust := func(hours: int, minutes: int):
 			message.text = "Set the clock to the moment the relay failed. The pump started before dawn."
@@ -266,7 +268,7 @@ func open_clock() -> void:
 		_button("Hour  +", 562, 219, 100, adjust.bind(1, 0))
 		_button("Min  −", 669, 219, 100, adjust.bind(0, -1))
 		_button("Min  +", 776, 219, 100, adjust.bind(0, 1))
-		_button("Set clock", 455, 348, 421, func():
+		_button("Set clock", 455, 378, 421, func():
 			if story.submit():
 				open_clock()
 			else:

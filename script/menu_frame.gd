@@ -25,8 +25,6 @@ func _layout() -> void:
 func _button(caption: String, y: float, action: Callable, select_sound := true) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.position.y = y
-	button.size = Vector2(304, 52)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", DISPLAY)
@@ -48,7 +46,10 @@ func _button(caption: String, y: float, action: Callable, select_sound := true) 
 	if select_sound:
 		button.pressed.connect($Select.play)
 	button.pressed.connect(action)
+	# Resolve the panel's layout direction before converting positions to offsets.
 	panel.add_child(button)
+	button.size = Vector2(304, 52)
+	button.position = Vector2(0, y)
 	return button
 
 
