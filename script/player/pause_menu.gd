@@ -110,14 +110,14 @@ func _draw_panel() -> void:
 		var message := "Exit the game?" if title_screen else "Current progress will be lost."
 		panel.draw_string(font, Vector2(0, 186), message, 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
-		var y := 162
+		var y := 158
 		for command in Guide.COMMANDS.values():
 			var binding: String = command[1 if touch else 0]
 			if binding.is_empty():
 				continue
 			panel.draw_string(font, Vector2(0, y), binding, 0, -1, 14, PAPER)
 			panel.draw_string(font, Vector2(92, y), command[2], 0, -1, 14, MUTED)
-			y += 14
+			y += 13
 		if not touch:
 			panel.draw_string(font, Vector2(0, y), "H", 0, -1, 14, PAPER)
 			panel.draw_string(font, Vector2(92, y), "Toggle controls", 0, -1, 14, MUTED)

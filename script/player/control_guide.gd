@@ -11,6 +11,7 @@ const COMMANDS := {
 	"door": ["F", "USE", "Open / Close door"],
 	"light": ["L", "LIGHT", "Toggle flashlight"],
 	"bag": ["Tab", "BAG", "Inventory"],
+	"journal": ["J", "LOG", "Journal"],
 	"slot": ["1 2 3", "Tap slot", "Equip / Stow"],
 	"throw": ["G", "THROW", "Throw to distract"],
 	"pause": ["Esc", "II", "Pause"],
