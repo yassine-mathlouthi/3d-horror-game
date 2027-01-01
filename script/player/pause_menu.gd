@@ -37,7 +37,7 @@ func _ready() -> void:
 	fps_button = _button("", 282, _toggle_fps)
 	fps_button.hide()
 	settings_buttons.append(fps_button)
-	var language := _button("English  /  العربية", 338, _toggle_language)
+	var language := _button("English  /  العربية", 0, _toggle_language)
 	language.hide()
 	settings_buttons.append(language)
 	_apply_fps()
@@ -45,6 +45,7 @@ func _ready() -> void:
 	back.hide()
 	confirm = _button("CONFIRM", 282, _confirm)
 	confirm.hide()
+	_size_buttons()
 	if title_screen:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		main_buttons[Page.RESTART].hide()
@@ -54,11 +55,23 @@ func _ready() -> void:
 		main_buttons[0].grab_focus()
 
 
+func _size_buttons() -> void:
+	for button in main_buttons + [back, confirm]:
+		button.add_theme_font_size_override("font_size", 21 if not title_screen or Language.arabic else 24)
+		button.size.y = 52 if title_screen else 45
+	for i in settings_buttons.size():
+		var button := settings_buttons[i]
+		button.position.y = 151 + 45 * i
+		button.add_theme_font_size_override("font_size", 19)
+		button.size.y = 43
+
+
 func _toggle_language() -> void:
 	Language.toggle()
 	_apply_fps()
 	for bus in ["Music", "Effects"]:
 		_apply_audio(bus)
+	_size_buttons()
 	panel.queue_redraw()
 
 
@@ -146,13 +159,6 @@ func _open(next: Page) -> void:
 		button.visible = page == Page.SETTINGS
 	confirm.text = "RESTART" if page == Page.RESTART else "QUIT GAME"
 	back.text = "CANCEL" if confirm.visible else "BACK"
-	back.position.y = 338
-	if page == Page.SETTINGS:
-		for i in settings_buttons.size():
-			settings_buttons[i].position.y = 151 + 43 * i
-			settings_buttons[i].size.y = 42
-			settings_buttons[i].add_theme_font_size_override("font_size", 21)
-		back.position.y = 332
 	back.show()
 	if page == Page.SETTINGS:
 		settings_buttons[0].grab_focus()
