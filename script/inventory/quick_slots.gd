@@ -71,10 +71,10 @@ func _draw() -> void:
 		draw_rect(Rect2(0, y, 51, 15), tint, false, 1.0)
 		draw_rect(Rect2(51, y + 4, 3, 7), tint)
 		draw_rect(Rect2(3, y + 3, 45 * level, 9), tint)
-		var status := "EMPTY" if level <= 0 else "%d%%   +%d SPARE" % [ceili(level * 100), player.spare_cells]
+		var status := tr("EMPTY") if level <= 0 else tr("%d%%   +%d SPARE") % [ceili(level * 100), player.spare_cells]
 		draw_string(Menu.DISPLAY, Vector2(61, y + 14), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, tint)
 	if Inventory.equipped >= 0:
-		var title := str(Inventory.items[Inventory.equipped].name).to_upper()
+		var title := tr(Inventory.items[Inventory.equipped].name).to_upper()
 		var width := _box(COUNT - 1).end.x
 		draw_rect(Rect2(0, EDGE + GAP, width, 21), Color("0c0c0bb0"))
 		draw_string(Menu.DISPLAY, Vector2(0, EDGE + GAP + 16), title,

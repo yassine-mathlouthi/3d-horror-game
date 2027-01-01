@@ -11,6 +11,7 @@ const MUTED := Color("a2a8a7")
 
 
 func _ready() -> void:
+	feed.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	feed.resized.connect(_layout)
 	_layout()
 

@@ -63,7 +63,7 @@ func _draw() -> void:
 		var pressed := fingers.values().has(action)
 		draw_circle(center, RADIUS, Color("ad392bb0") if pressed else dark)
 		draw_circle(center, RADIUS, edge, false, 1.0, true)
-		draw_string(FONT, center + Vector2(-24, 6), ACTIONS[action], HORIZONTAL_ALIGNMENT_CENTER, 48, 18)
+		draw_string(FONT, center + Vector2(-24, 6), tr(ACTIONS[action]), HORIZONTAL_ALIGNMENT_CENTER, 48, 15 if Language.arabic else 18)
 
 
 func _input(event: InputEvent) -> void:

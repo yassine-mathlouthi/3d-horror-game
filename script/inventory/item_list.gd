@@ -78,7 +78,7 @@ func _create_slot(item: Dictionary) -> PanelContainer:
 		content.add_child(icon)
 
 	var label := Label.new()
-	label.text = str(item.name).capitalize().to_upper()
+	label.text = tr(item.name).to_upper()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_override("font", Menu.DISPLAY)

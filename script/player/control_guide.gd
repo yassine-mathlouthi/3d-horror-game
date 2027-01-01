@@ -114,7 +114,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, width, height), Color(0.02, 0.02, 0.02, 0.65))
 	var y := 14.0
 	if not touch:
-		draw_string(Menu.DISPLAY, Vector2(7, y), "H   /   KEYS" if rows.is_empty() else "H   /   HIDE",
+		draw_string(Menu.DISPLAY, Vector2(7, y), tr("H   /   KEYS" if rows.is_empty() else "H   /   HIDE"),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Menu.MUTED)
 		y += 15.0
 	for id in rows:
@@ -122,7 +122,7 @@ func _draw() -> void:
 		var binding: String = command[1 if touch else 0]
 		if binding.is_empty():
 			continue
-		draw_string(Menu.DISPLAY, Vector2(7, y), binding, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Menu.PAPER)
-		draw_string(ThemeDB.fallback_font, Vector2(49, y), command[2],
+		draw_string(Menu.DISPLAY, Vector2(7, y), tr(binding), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Menu.PAPER)
+		draw_string(ThemeDB.fallback_font, Vector2(49, y), tr(command[2]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Menu.PAPER)
 		y += 15.0

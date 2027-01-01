@@ -29,9 +29,9 @@ func _layout() -> void:
 
 func _draw_result() -> void:
 	panel.draw_circle(Vector2(6, 8), 5, SIGNAL)
-	panel.draw_string(ThemeDB.fallback_font, Vector2(22, 13), "CAM  01    /    SIGNAL LOST", 0, -1, 14, MUTED)
-	panel.draw_string(DISPLAY, Vector2(-1, 82), "YOU WERE", 0, -1, 61, PAPER)
-	panel.draw_string(DISPLAY, Vector2(-4, 186), "CAUGHT", 0, -1, 136, SIGNAL)
+	panel.draw_string(ThemeDB.fallback_font, Vector2(22, 13), tr("CAM  01    /    SIGNAL LOST"), 0, -1, 14, MUTED)
+	panel.draw_string(DISPLAY, Vector2(-1, 82), tr("YOU WERE"), 0, -1, 61, PAPER)
+	panel.draw_string(DISPLAY, Vector2(-4, 186), tr("CAUGHT"), 0, -1, 74 if Language.arabic else 136, SIGNAL)
 	panel.draw_line(Vector2(0, 214), Vector2(348, 214), Color("414445"))
 	panel.draw_line(Vector2(0, 214), Vector2(56, 214), SIGNAL, 2)
 

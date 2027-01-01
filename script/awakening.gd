@@ -9,6 +9,21 @@ var caption: Tween
 
 
 func _ready() -> void:
+	var warning := Label3D.new()
+	warning.text = "مهما حدث…\nلا تفتح باب القبو."
+	warning.font = Language.ARABIC
+	warning.font_size = 80
+	warning.pixel_size = 0.0021
+	warning.modulate = Color("820e08")
+	warning.outline_size = 0
+	warning.shaded = true
+	$Warning.add_child(warning)
+	warning.position.z = 0.003
+	var update_warning := func():
+		$Warning.modulate.a = 0.0 if Language.arabic else 1.0
+		warning.visible = Language.arabic
+	update_warning.call()
+	Language.changed.connect(update_warning)
 	set_physics_process(false)
 	player.controls_enabled = false
 	player.has_flashlight = false

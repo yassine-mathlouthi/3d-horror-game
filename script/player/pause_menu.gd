@@ -37,6 +37,9 @@ func _ready() -> void:
 	fps_button = _button("", 282, _toggle_fps)
 	fps_button.hide()
 	settings_buttons.append(fps_button)
+	var language := _button("English  /  العربية", 338, _toggle_language)
+	language.hide()
+	settings_buttons.append(language)
 	_apply_fps()
 	back = _button("BACK", 338, _back, false)
 	back.hide()
@@ -49,6 +52,14 @@ func _ready() -> void:
 		music.play()
 		show()
 		main_buttons[0].grab_focus()
+
+
+func _toggle_language() -> void:
+	Language.toggle()
+	_apply_fps()
+	for bus in ["Music", "Effects"]:
+		_apply_audio(bus)
+	panel.queue_redraw()
 
 
 func _toggle_audio(bus: String) -> void:
@@ -65,7 +76,7 @@ func _toggle_fps() -> void:
 
 func _apply_fps() -> void:
 	var enabled: bool = settings.get_value("display", "show_fps", true)
-	fps_button.text = "FPS COUNTER   /   " + ("ON" if enabled else "OFF")
+	fps_button.text = tr("FPS COUNTER") + "   /   " + tr("ON" if enabled else "OFF")
 	if player:
 		player.set_fps_visible(enabled)
 
@@ -80,7 +91,7 @@ func _apply_audio(bus: String) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), muted)
 	var button := settings_buttons[0 if bus == "Music" else 1]
 	var caption := "MUSIC" if bus == "Music" else "SOUND EFFECTS"
-	button.text = caption + ("   /   OFF" if muted else "   /   ON")
+	button.text = tr(caption) + "   /   " + tr("OFF" if muted else "ON")
 
 
 func _play() -> void:
@@ -94,33 +105,36 @@ func _draw_panel() -> void:
 	var font := ThemeDB.fallback_font
 	for x in [0, 7]:
 		panel.draw_rect(Rect2(x, 3, 4, 14), SIGNAL)
-	panel.draw_string(font, Vector2(24, 15), "CAM  01    /    ABANDONED HOUSE", 0, -1, 12, MUTED)
+	panel.draw_string(font, Vector2(24, 15), tr("CAM  01    /    ABANDONED HOUSE"), 0, -1, 12, MUTED)
 	var title: String = ["PAUSED", "CONTROLS", "SETTINGS", "RESTART?", "QUIT?"][page]
 	if title_screen and page == Page.MAIN:
 		title = "MAIN MENU"
-	panel.draw_string(DISPLAY, Vector2(-3, 122), title, 0, -1, 120 if title == "PAUSED" else 94, PAPER)
+	var heading_size := 120 if title == "PAUSED" else 94
+	if Language.arabic:
+		heading_size = 48
+	panel.draw_string(DISPLAY, Vector2(-3, 115), tr(title), 0, -1, heading_size, PAPER)
 	panel.draw_line(Vector2(0, 144), Vector2(304, 144), Color("414445"))
 	panel.draw_line(Vector2(0, 144), Vector2(48, 144), SIGNAL, 2)
 	panel.draw_rect(Rect2(0, 410, 40, 24), Color("656969"), false)
 	var touch := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
-	panel.draw_string(font, Vector2(9, 427), "TAP" if touch else "ESC", 0, -1, 12, PAPER)
+	panel.draw_string(font, Vector2(9, 427), tr("TAP") if touch else "ESC", 0, -1, 12, PAPER)
 	var hint := "Quit game" if title_screen else "Return to game"
-	panel.draw_string(font, Vector2(53, 427), "Back" if back.visible else hint, 0, -1, 13, MUTED)
+	panel.draw_string(font, Vector2(53, 427), tr("Back" if back.visible else hint), 0, -1, 13, MUTED)
 	if confirm.visible:
 		var message := "Exit the game?" if title_screen else "Current progress will be lost."
-		panel.draw_string(font, Vector2(0, 186), message, 0, -1, 16, PAPER)
+		panel.draw_string(font, Vector2(0, 186), tr(message), 0, -1, 16, PAPER)
 	elif page == Page.CONTROLS:
 		var y := 158
 		for command in Guide.COMMANDS.values():
 			var binding: String = command[1 if touch else 0]
 			if binding.is_empty():
 				continue
-			panel.draw_string(font, Vector2(0, y), binding, 0, -1, 14, PAPER)
-			panel.draw_string(font, Vector2(92, y), command[2], 0, -1, 14, MUTED)
+			panel.draw_string(font, Vector2(0, y), tr(binding), 0, -1, 14, PAPER)
+			panel.draw_string(font, Vector2(92, y), tr(command[2]), 0, -1, 14, MUTED)
 			y += 13
 		if not touch:
 			panel.draw_string(font, Vector2(0, y), "H", 0, -1, 14, PAPER)
-			panel.draw_string(font, Vector2(92, y), "Toggle controls", 0, -1, 14, MUTED)
+			panel.draw_string(font, Vector2(92, y), tr("Toggle controls"), 0, -1, 14, MUTED)
 
 
 func _open(next: Page) -> void:
@@ -132,6 +146,13 @@ func _open(next: Page) -> void:
 		button.visible = page == Page.SETTINGS
 	confirm.text = "RESTART" if page == Page.RESTART else "QUIT GAME"
 	back.text = "CANCEL" if confirm.visible else "BACK"
+	back.position.y = 338
+	if page == Page.SETTINGS:
+		for i in settings_buttons.size():
+			settings_buttons[i].position.y = 151 + 43 * i
+			settings_buttons[i].size.y = 42
+			settings_buttons[i].add_theme_font_size_override("font_size", 21)
+		back.position.y = 332
 	back.show()
 	if page == Page.SETTINGS:
 		settings_buttons[0].grab_focus()

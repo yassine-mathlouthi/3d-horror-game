@@ -418,25 +418,25 @@ func _handle_interaction() -> void:
 		if not collider.required_key.is_empty():
 			var key_name: String = collider.required_key
 			if Inventory.is_equipped(key_name):
-				action = "Unlock with " + key_name
+				action = tr("Unlock with %s") % tr(key_name)
 			else:
 				prompt = "Locked — "
-				action = ("Equip " if Inventory.has_item(key_name) else "Needs ") + key_name
-		key_text.text = prompt + action
+				action = tr("Equip %s" if Inventory.has_item(key_name) else "Needs %s") % tr(key_name)
+		key_text.text = tr(prompt) + tr(action)
 		if Input.is_action_just_pressed("open_close") or (touch_enabled and Input.is_action_just_pressed("interact")):
 			collider.use_by_player(self)
 	elif collider.has_method("interaction_prompt"):
 		var action: String = collider.interaction_prompt(self)
 		key_text.visible = not action.is_empty()
-		key_text.text = ("Tap USE  " if touch_enabled else "[E]  ") + action
+		key_text.text = (tr("Tap USE  ") if touch_enabled else "[E]  ") + tr(action)
 		if not action.is_empty() and Input.is_action_just_pressed("interact"):
 			collider.use_by_player(self)
 	elif collider.has_method("interact"):
-		key_text.text = "Tap USE to collect" if touch_enabled else "[E]  Collect"
+		key_text.text = tr("Tap USE to collect" if touch_enabled else "[E]  Collect")
 		if collider is KeyPickup:
-			key_text.text += " " + collider.key_name
+			key_text.text += " " + tr(collider.key_name)
 		elif collider.is_in_group("flashlight_pickup"):
-			key_text.text += " flashlight"
+			key_text.text += " " + tr("flashlight")
 		key_text.show()
 		if Input.is_action_just_pressed("interact"):
 			collider.interact()
