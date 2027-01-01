@@ -4,6 +4,7 @@ signal answered
 
 const BELL := preload("res://assets/audio/house/telephone.ogg")
 const MESSAGE := preload("res://assets/audio/house/receiver.ogg")
+const ROTARY := "res://assets/soviet_horror/Rotary.glb"
 var ringing := false
 var heard := false
 var bell := AudioStreamPlayer3D.new()
@@ -17,9 +18,64 @@ func _ready() -> void:
 	collision_mask = 0
 	var hit := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.46, 0.55, 0.3)
+	shape.size = Vector3(0.54, 0.42, 0.43)
 	hit.shape = shape
 	add_child(hit)
+	indicator.albedo_color = Color("581407")
+	indicator.emission = Color("ff310d")
+	indicator.emission_energy_multiplier = 2.5
+	if ResourceLoader.exists(ROTARY):
+		var phone: Node3D = load(ROTARY).instantiate()
+		phone.scale = Vector3.ONE * 1.48
+		phone.position.y = -0.13
+		add_child(phone)
+		_part(Vector3(0.132, -0.092, 0.149), Vector3(0.031, 0.015, 0.012), indicator)
+		_cut_line()
+	else:
+		_wall_phone()
+	bell.stream = BELL
+	bell.unit_size = 9.0
+	bell.max_distance = 48.0
+	bell.max_db = -8.0
+	bell.bus = &"Effects"
+	add_child(bell)
+	receiver.stream = MESSAGE
+	receiver.volume_db = -8
+	receiver.bus = &"Effects"
+	add_child(receiver)
+
+
+func _cut_line() -> void:
+	var cable := StandardMaterial3D.new()
+	cable.albedo_color = Color("231914")
+	var copper := StandardMaterial3D.new()
+	copper.albedo_color = Color("e58b47")
+	var points := PackedVector3Array([
+		Vector3(0.12, -0.09, -0.08), Vector3(0.25, -0.12, -0.06),
+		Vector3(0.31, -0.12, 0.07), Vector3(0.29, -0.12, 0.25),
+		Vector3(0.28, -0.26, 0.27), Vector3(0.3, -0.38, 0.27),
+	])
+	for i in range(1, points.size()):
+		_wire(points[i-1], points[i], 0.008, cable)
+	for side in [-1, 1]:
+		_wire(points[-1], points[-1] + Vector3(side * 0.012, -0.036, 0), 0.003, copper)
+
+
+func _wire(start: Vector3, end: Vector3, radius: float, finish: Material) -> void:
+	var segment := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.radial_segments = 8
+	tube.top_radius = radius
+	tube.bottom_radius = radius
+	tube.height = start.distance_to(end) + radius
+	tube.material = finish
+	segment.mesh = tube
+	segment.position = (start + end) / 2
+	segment.quaternion = Quaternion(Vector3.UP, start.direction_to(end))
+	add_child(segment)
+
+
+func _wall_phone() -> void:
 	var enamel := StandardMaterial3D.new()
 	enamel.albedo_color = Color("b1a383")
 	var rubber := StandardMaterial3D.new()
@@ -33,20 +89,7 @@ func _ready() -> void:
 		for col in 3:
 			_part(Vector3(0.018 + 0.045 * col, 0.055 - 0.045 * row, 0.058),
 				Vector3(0.034, 0.031, 0.02), rubber)
-	indicator.albedo_color = Color("581407")
-	indicator.emission = Color("ff310d")
-	indicator.emission_energy_multiplier = 2.5
 	_part(Vector3(0.063, 0.155, 0.056), Vector3(0.08, 0.023, 0.018), indicator)
-	bell.stream = BELL
-	bell.unit_size = 9.0
-	bell.max_distance = 48.0
-	bell.max_db = -8.0
-	bell.bus = &"Effects"
-	add_child(bell)
-	receiver.stream = MESSAGE
-	receiver.volume_db = -8
-	receiver.bus = &"Effects"
-	add_child(receiver)
 
 
 func _part(at: Vector3, size: Vector3, material: Material) -> void:
@@ -73,11 +116,15 @@ func ring() -> void:
 
 
 func interaction_prompt(_actor: CharacterBody3D) -> String:
-	return "Answer telephone" if ringing else ""
+	if receiver.playing:
+		return ""
+	return "Answer telephone" if ringing else "Make a call"
 
 
-func use_by_player(_actor: CharacterBody3D) -> void:
+func use_by_player(actor: CharacterBody3D) -> void:
 	if not ringing:
+		if not receiver.playing:
+			$"../DeadLine".open(actor)
 		return
 	silence()
 	heard = true

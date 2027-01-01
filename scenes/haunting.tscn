@@ -3,13 +3,46 @@
 [ext_resource type="Script" path="res://script/haunting.gd" id="director"]
 [ext_resource type="Script" path="res://script/items/telephone.gd" id="phone"]
 [ext_resource type="Script" path="res://script/basement_mirror.gd" id="mirror"]
+[ext_resource type="Script" path="res://script/items/dead_line.gd" id="dead"]
+[ext_resource type="Script" path="res://script/items/radio.gd" id="radio"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.24, 0.135, 0.069, 1)
+
+[sub_resource type="BoxMesh" id="shelf"]
+material = SubResource("wood")
+size = Vector3(1.84, 0.073, 0.49)
+
+[sub_resource type="BoxShape3D" id="tuner"]
+size = Vector3(0.64, 0.415, 0.36)
 
 [node name="Haunting" type="Node3D"]
 script = ExtResource("director")
 
 [node name="Telephone" type="Area3D" parent="."]
-position = Vector3(1.12, 3.24, -27.805)
+position = Vector3(1.12, 3.025, -27.62)
 script = ExtResource("phone")
+
+[node name="Shelf" type="MeshInstance3D" parent="."]
+position = Vector3(1.64, 2.856, -27.62)
+mesh = SubResource("shelf")
+
+[node name="Radio" type="Area3D" parent="."]
+position = Vector3(2.12, 2.895, -27.65)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("radio")
+
+[node name="Reach" type="CollisionShape3D" parent="Radio"]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("tuner")
+
+[node name="Speaker" type="AudioStreamPlayer3D" parent="Radio"]
+position = Vector3(-0.12, 0.2, 0.1)
+unit_size = 5.0
+max_distance = 28.0
+max_db = -7.0
+bus = &"Effects"
 
 [node name="Mirror" type="MeshInstance3D" parent="."]
 position = Vector3(6.62, 3.34, -27.90)
@@ -29,3 +62,33 @@ theme_override_colors/font_color = Color(0.89, 0.87, 0.79, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
+
+[node name="DeadLine" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 106
+visible = false
+script = ExtResource("dead")
+
+[node name="Shadow" type="ColorRect" parent="DeadLine"]
+anchor_top = 0.7
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.8)
+
+[node name="Message" type="Label" parent="DeadLine"]
+anchor_top = 0.7
+anchor_right = 1.0
+anchor_bottom = 0.87
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.88, 0.78, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Hint" type="Label" parent="DeadLine"]
+anchor_top = 0.87
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.74, 0.71, 0.65, 1)
+theme_override_font_sizes/font_size = 15
