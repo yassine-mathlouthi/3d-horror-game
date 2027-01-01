@@ -4,6 +4,7 @@ signal jumpscare_started
 
 const Door := preload("res://script/items/door.gd")
 const KeyPickup := preload("res://script/items/key.gd")
+const SurvivalModel := preload("res://script/items/survival_model.gd")
 var touch_enabled := false
 var has_flashlight := true
 signal battery_changed
@@ -78,6 +79,7 @@ func _ready() -> void:
 	Inventory.equipped_changed.connect(_equip)
 	jumpscare_started.connect(_equip.bind(null))
 	camera.cull_mask &= ~FIRST_PERSON_HIDDEN_LAYER
+	_mount_flashlight()
 	_set_flashlight_visible(FLASH_BY_DEFAULT)
 	_hide_from_first_person_camera(visuals)
 	key_text.hide()
@@ -472,6 +474,18 @@ func _hide_from_first_person_camera(node: Node) -> void:
 
 	for child in node.get_children():
 		_hide_from_first_person_camera(child)
+
+
+func _mount_flashlight() -> void:
+	var model := SurvivalModel.create(SurvivalModel.FLASHLIGHT)
+	if not model:
+		return
+	# The lens points down the beam, leaving the right side clear for keys.
+	model.position = Vector3(-0.233, -0.187, -0.087)
+	model.rotation_degrees = Vector3(-84, -11, 0)
+	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flashlight.add_child(model)
+	jumpscare_started.connect(model.hide)
 
 
 func switch_flashlight(enabled: bool) -> void:
