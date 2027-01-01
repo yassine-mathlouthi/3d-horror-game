@@ -7,11 +7,20 @@ const RESTORE := preload("res://assets/audio/house/power_return.ogg")
 @onready var house = $"../NavigationRegion3D/Abandoned_House"
 @onready var player = $"../Player"
 @onready var sound: AudioStreamPlayer = $ElectricalSound
+@onready var world: WorldEnvironment = $"../Environment/WorldEnvironment"
+@onready var moon: DirectionalLight3D = world.get_node("DirectionalLight3D")
+@onready var normal: Environment = world.environment
+@onready var blackout: Environment = normal.duplicate()
+@onready var moon_energy := moon.light_energy
 var sequence: Tween
 var last_outage := false
 
 
 func _ready() -> void:
+	blackout.ambient_light_energy = 0.003
+	blackout.background_energy_multiplier = 0.002
+	blackout.fog_light_energy = 0.0
+	blackout.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	player.jumpscare_started.connect(_cancel)
 
 
@@ -29,19 +38,26 @@ func _fault(outage: bool) -> void:
 	sequence.tween_callback(house.set_house_power.bind(0.08)).set_delay(0.24)
 	if outage:
 		sequence.tween_callback(_trip).set_delay(0.28)
-		sequence.tween_callback(_restore).set_delay(randf_range(4.0, 8.0))
+		sequence.tween_callback(_restore).set_delay(randf_range(8.0, 12.0))
 	else:
 		sequence.tween_callback(house.set_house_power.bind(1.0)).set_delay(0.28)
 
 
 func _trip() -> void:
-	house.set_house_power(0.0)
+	_set_blackout(true)
 	_play(TRIP)
 
 
 func _restore() -> void:
-	house.set_house_power(1.0)
+	_set_blackout(false)
 	_play(RESTORE)
+
+
+func _set_blackout(active: bool) -> void:
+	house.set_house_power(0.0 if active else 1.0)
+	world.environment = blackout if active else normal
+	moon.light_energy = 0.0 if active else moon_energy
+	get_tree().set_group(&"paper_props", &"shaded", active)
 
 
 func _play(clip: AudioStream) -> void:
@@ -52,5 +68,5 @@ func _play(clip: AudioStream) -> void:
 func _cancel() -> void:
 	if sequence and sequence.is_valid():
 		sequence.kill()
-		house.set_house_power(1.0)
+		_set_blackout(false)
 	sound.stop()

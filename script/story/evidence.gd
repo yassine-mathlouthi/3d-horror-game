@@ -46,6 +46,7 @@ func _ready() -> void:
 	prop.double_sided = false
 	prop.modulate = Color(0.81, 0.79, 0.72)
 	add_child(prop)
+	prop.add_to_group(&"paper_props")
 	var hit := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(0.71, 0.71, 0.12) if id == "clock" else Vector3(0.48, 0.53, 0.14)
