@@ -1,10 +1,11 @@
 extends AudioStreamPlayer3D
 
-enum Sound { CREAK, KNOCK }
+enum Sound { CREAK, KNOCK, CRY }
 
 const CLIPS := [
 	[preload("res://assets/audio/house/creak1.ogg"), preload("res://assets/audio/house/creak2.ogg")],
 	[preload("res://assets/audio/house/knock1.ogg"), preload("res://assets/audio/house/knock2.ogg")],
+	[preload("res://assets/audio/house/nursery.ogg")],
 ]
 
 @onready var player = $"../Player"
@@ -25,7 +26,7 @@ func _silence() -> void:
 
 
 func play_event() -> void:
-	var kind := randi_range(Sound.CREAK, Sound.KNOCK)
+	var kind := randi_range(Sound.CREAK, Sound.CRY)
 	if kind == previous:
 		kind = Sound.KNOCK if kind == Sound.CREAK else Sound.CREAK
 	previous = kind
@@ -33,6 +34,10 @@ func play_event() -> void:
 	# Leave the sound at its source as the listener moves or turns.
 	var side := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 	match kind:
+		Sound.CRY:
+			global_position = player.camera.global_position + side * 6.0 + Vector3.UP * randf_range(-3, 3)
+			unit_size = 5.0
+			volume_db = -13.0
 		Sound.CREAK:
 			global_position = player.global_position + side * randf_range(2.0, 4.0)
 			unit_size = 3.0
