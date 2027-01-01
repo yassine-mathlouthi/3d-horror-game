@@ -135,7 +135,7 @@ func _equip(view: PackedScene) -> void:
 	if not same_model:
 		held_item.position = lowered
 	elif not reversing_stow:
-		# Both keys share a mesh. Dip it out of sight before raising the new selection.
+		# Dip the current model before raising it again.
 		item_tween.tween_property(held_item, "position", lowered, 0.11).set_ease(Tween.EASE_IN)
 	item_tween.tween_property(held_item, "position", item_rest, 0.16)
 

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/held_key.tscn" id="base"]
+[ext_resource type="ArrayMesh" path="res://assets/Key/front.obj" id="key"]
+
+[node name="FrontDoorKey" instance=ExtResource("base")]
+mesh = ExtResource("key")
