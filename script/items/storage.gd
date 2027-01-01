@@ -6,6 +6,7 @@ const WOOD := preload("res://assets/models/Abandoned_House/Textures/Madera4.jpg"
 const CREAK := preload("res://assets/audio/doors/creak.ogg")
 const LATCH := preload("res://assets/audio/doors/latch.ogg")
 const CELL := preload("res://assets/audio/key_drop.wav")
+const SurvivalModel := preload("res://script/items/survival_model.gd")
 
 var kind: Kind
 var drawer_mesh: MeshInstance3D
@@ -83,6 +84,13 @@ func _battery(parent: Node3D, center: Vector3) -> void:
 	parent.add_child(cell)
 	cell.position = center
 	cell.hide()
+	var model := SurvivalModel.create(SurvivalModel.BATTERY)
+	if model:
+		model.rotation.z = -PI / 2
+		model.scale = Vector3.ONE * 4.2
+		model.position.x = -0.106
+		cell.add_child(model)
+		return
 	var wrapper := StandardMaterial3D.new()
 	wrapper.albedo_color = Color("f6ac32")
 	wrapper.emission_enabled = true
