@@ -5,7 +5,7 @@ signal look_requested(delta: Vector2)
 const FONT := preload("res://assets/ui/pause/BebasNeue-Regular.ttf")
 const ACTIONS := {
 	"menu": "II", "Inventory": "BAG", "flash": "LIGHT", "throw_item": "THROW",
-	"interact": "USE", "jump": "JUMP", "run": "RUN",
+	"interact": "USE", "jump": "JUMP", "run": "RUN", "journal": "LOG",
 }
 const MOVE := ["left", "right", "forward", "back"]
 const RADIUS := 24.0
@@ -34,6 +34,7 @@ func _layout() -> void:
 	centers = {
 		"menu": Vector2(extent.x - 38, 38),
 		"Inventory": Vector2(extent.x - 98, 38),
+		"journal": Vector2(extent.x - 38, 97),
 		"flash": extent - Vector2(42, 165),
 		"interact": extent - Vector2(96, 112),
 		"jump": extent - Vector2(42, 59),
@@ -92,6 +93,11 @@ func _press(index: int, point: Vector2) -> void:
 	for action in centers:
 		if point.distance_to(centers[action]) <= RADIUS + 3:
 			if fingers.values().has(action):
+				return
+			if action == "journal":
+				var journal = get_tree().current_scene.get_node("Investigation/Journal")
+				if journal.player.controls_enabled:
+					journal.open_log.call_deferred()
 				return
 			if action == "menu" or action == "Inventory":
 				# These menus listen for events rather than polling held actions.
