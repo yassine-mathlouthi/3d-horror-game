@@ -27,6 +27,8 @@ func _ready() -> void:
 	house.get_node("Libreros/Librero_004").queue_free()
 	_place("WestCupboard", Storage.Kind.CUPBOARD, Vector3(-6.56, 1.84, -21.4), -90)
 	_place("EastCupboard", Storage.Kind.CUPBOARD, Vector3(19.96, 1.84, -26.69), -90)
+	$WestCupboard.conceal("letter")
+	$EastDrawer.conceal("zero")
 	house.get_node("Casa/Closet_003").queue_free()
 	_place("BedroomWardrobe", Storage.Kind.WARDROBE, Vector3(4.28, 1.84, -29.0), -90)
 	_place("WestWardrobe", Storage.Kind.WARDROBE, Vector3(-14.55, 1.84, -26.6), 90)

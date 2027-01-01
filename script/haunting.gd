@@ -19,16 +19,23 @@ var next_sound := 0.0
 var next_fault := 0.0
 var next_whisper := 0.0
 var next_ring := INF
+var call_id := ""
+var next_plea := 0.0
+var plea := AudioStreamPlayer3D.new()
 var next_watch := 0.0
 var next_reflection := 0.0
 var next_close := 0.0
 var close_until := 0.0
-var first_ring := true
 var dark_since := -1.0
 var captions: Tween
 
 
 func _ready() -> void:
+	plea.bus = &"Effects"
+	plea.unit_size = 4
+	plea.max_distance = 15
+	plea.position.y = 1.5
+	hunter.add_child(plea)
 	set_physics_process(false)
 	Inventory.changed.connect(_check_keys)
 	for door in doors:
@@ -39,16 +46,26 @@ func _ready() -> void:
 
 
 func begin() -> void:
-	next_ring = minf(next_ring, clock + randf_range(35, 60))
+	schedule_call("call1")
 	radio.cooldown = 5.0
 	next_sound = randf_range(10, 18)
 	next_fault = randf_range(19, 32)
 	set_physics_process(true)
 
 
+func schedule_call(id: String) -> void:
+	call_id = id
+	next_ring = clock + 1.2
+	quiet_until = clock
+	phone.pending_call = ""
+	phone.silence()
+	radio.cooldown = clock + 15.0
+
+
 func _stop() -> void:
 	set_physics_process(false)
 	phone.silence()
+	plea.stop()
 	radio.silence()
 	if captions:
 		captions.kill()
@@ -58,8 +75,6 @@ func _stop() -> void:
 func _check_keys() -> void:
 	for key in keys:
 		if Inventory.has_item(key.key_name) and not discoveries.has(key.key_name):
-			if first_ring:
-				next_ring = minf(next_ring, clock + randf_range(1.1, 2.6))
 			_discover(key.key_name)
 
 
@@ -77,7 +92,7 @@ func _discover(id: StringName) -> void:
 func _answer() -> void:
 	if not discoveries.has(&"call"):
 		_discover(&"call")
-	next_ring = clock + randf_range(90, 150)
+	radio.silence()
 	quiet_until = clock + 12.0
 	if captions:
 		captions.kill()
@@ -101,18 +116,23 @@ func _physics_process(delta: float) -> void:
 		dark_since = clock
 	if clock < quiet_until or phone.ringing or phone.receiver.playing:
 		return
+	if radio.speaker.playing:
+		return
 	if clock >= next_ring:
-		radio.silence()
-		phone.ring()
-		if first_ring:
-			first_ring = false
-			subtitle.write("[ A telephone rings in the downstairs hall ]")
-			captions = create_tween()
-			captions.tween_callback(subtitle.hide).set_delay(3.8)
-		next_ring = clock + randf_range(65, 95)
+		phone.ring(call_id)
+		subtitle.write("[ A telephone rings in the downstairs hall ]")
+		captions = create_tween()
+		captions.tween_callback(subtitle.hide).set_delay(3.8)
+		next_ring = INF
 		quiet_until = clock + 17.0
 		return
-	if next_ring - clock < 4.0 or radio.speaker.playing:
+	if next_ring - clock < 4.0:
+		return
+	if hunter.current_state == hunter.EnemyState.CHASE and clock >= next_plea:
+		plea.stream = preload("res://script/story/voice.gd").clip("plea")
+		plea.play()
+		next_plea = clock + randf_range(32, 55)
+		quiet_until = clock + 5.0
 		return
 	var strength := minf(1.0, discoveries.size() / 5.0)
 	var pace := lerpf(1.0, 0.56, strength)
@@ -124,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	elif clock >= next_close and clock < close_until and _close_door():
 		close_until = 0.0
 		next_close = clock + 28.0
-	elif clock >= radio.cooldown and player.global_position.distance_to(radio.global_position) < 6.0:
+	elif clock >= radio.cooldown and radio.station < radio.available() and player.global_position.distance_to(radio.global_position) < 6.0:
 		radio.transmit()
 	elif clock >= next_whisper and dark_since >= 0 and clock - dark_since > 3.0:
 		radio.transmit(true)

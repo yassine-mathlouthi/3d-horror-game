@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 const Evidence := preload("res://script/story/evidence.gd")
+const Voice := preload("res://script/story/voice.gd")
+const LETTERS := preload("res://assets/story/letters.json")
 const Menu := preload("res://script/menu_frame.gd")
 const PAPER := Menu.PAPER
 const MUTED := Color("b8b4a9")
@@ -20,9 +22,11 @@ var previous_mouse_mode: Input.MouseMode
 var reading := false
 var ended := false
 var at_bench := false
+var playback: Tween
 
 
 func _ready() -> void:
+	$Shade.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	hide()
 	$Shade.resized.connect(_layout)
 	_layout()
@@ -55,7 +59,7 @@ func _input(event: InputEvent) -> void:
 func close() -> void:
 	if ended or not visible:
 		return
-	audio.stop()
+	_stop_tape()
 	hide()
 	get_tree().paused = false
 	Input.mouse_mode = previous_mouse_mode
@@ -67,7 +71,7 @@ func _begin(on_paper := false) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().paused = true
 		show()
-	audio.stop()
+	_stop_tape()
 	reading = on_paper
 	sheet.self_modulate.a = 0.0 if reading else 1.0
 	$Shade.color.a = 0.65 if reading else 0.88
@@ -84,7 +88,9 @@ func _label(text: String, at: Vector2, width: float, size: int, tint := PAPER, d
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.text = text
 	label.add_theme_color_override("font_color", tint)
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", roundi(size * 0.72) if display and Language.arabic else size)
+	if Language.arabic:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if display:
 		label.add_theme_font_override("font", Menu.DISPLAY)
 	sheet.add_child(label)
@@ -98,7 +104,7 @@ func _button(text: String, x: float, y: float, width: float, action: Callable, a
 	button.size = Vector2(width, 40)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", Menu.DISPLAY)
-	button.add_theme_font_size_override("font_size", 23)
+	button.add_theme_font_size_override("font_size", 18)
 	button.add_theme_color_override("font_color", PAPER)
 	var idle := StyleBoxFlat.new()
 	idle.bg_color = Color("782f28") if active else Color("282a28")
@@ -125,17 +131,19 @@ func _picture(image: Texture2D, bounds: Rect2) -> TextureRect:
 
 func _write(text: String, y: float, size := 34, tint := INK) -> Label:
 	var line := _label(text, Vector2(119, y), 613, size, tint)
-	line.add_theme_font_override("font", PEN)
-	line.add_theme_constant_override("line_spacing", 45 - roundi(PEN.get_height(size)))
+	var font := Language.ARABIC if Language.arabic else PEN
+	line.add_theme_font_override("font", font)
+	line.add_theme_constant_override("line_spacing", 45 - roundi(font.get_height(size)))
 	return line
 
 
 func _link(text: String, x: float, y: float, width: float, action: Callable, footer := false) -> void:
 	var link := _button(text, x, y, width, action)
 	link.flat = true
-	link.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	link.add_theme_font_override("font", PEN)
-	link.add_theme_font_size_override("font_size", 32)
+	link.alignment = HORIZONTAL_ALIGNMENT_RIGHT if Language.arabic else HORIZONTAL_ALIGNMENT_LEFT
+	link.add_theme_font_override("font", Language.ARABIC if Language.arabic else PEN)
+	link.add_theme_font_size_override("font_size", 20)
+	link.size.y = 43
 	link.add_theme_color_override("font_color", PAPER if footer else INK)
 	link.add_theme_color_override("font_hover_color", RED if footer else RUST)
 	link.add_theme_color_override("font_pressed_color", RED if footer else RUST)
@@ -155,22 +163,26 @@ func open_log() -> void:
 	if not visible:
 		at_bench = false
 	_paper(false)
-	_write(story.title(), 67, 44, RUST)
-	_write(story.objective(), 136)
+	_write(story.title(), 57, 34, RUST)
+	_write(story.objective(), 136, 26)
 	var note := "The keys move between tables. Search the hall, bedroom, dining room and both ends of the ground floor."
 	if story.solved:
 		note = "03:17 AM. The second bolt slid back. I heard it through the pipes."
 	elif story.chapter == 2:
 		note = "The pump test began on the hour. The photograph and tape nine give the time of failure."
+	if story.chapter >= 2 and "letter" not in story.found and "last" not in story.found:
+		note = "A line in the margin: “I left you a letter in the west cupboard. — M.”"
 	if story.found.has("last"):
-		note = "The body in the hall is mine. It has been trying to keep me here. The front door key was taped to the recorder."
-	_write(note, 321, 30)
-	_write("Evidence   %d / %d" % [story.found.size(), Evidence.FILES.size()], 493, 38, RUST)
+		note = "He was trying to keep me here. A brass tag on the key reads: EAST HALL · DRAWER."
+	if "zero" in story.found:
+		note = "Twelve. How many times have I stood here with his key?"
+	_write(note, 304, 25)
+	_write(tr("Evidence   %d / %d") % [story.found.size(), Evidence.FILES.size()], 440, 30, RUST)
 	for i in story.found.size():
 		var id: String = story.found[i]
-		_link("%02d.   %s" % [i + 1, Evidence.FILES[id].title], 119, 545 + i * 45, 610, read_entry.bind(id))
+		_link("%02d.   %s" % [i + 1, tr(Evidence.FILES[id].title)], 119, 500 + i * 44, 610, read_entry.bind(id))
 	if at_bench:
-		_link("Pump controls", 119, 823, 420, _pump)
+		_link("Pump controls", 119, 856, 420, _pump)
 
 
 func read_entry(id: String, from_world := false) -> void:
@@ -179,27 +191,47 @@ func read_entry(id: String, from_world := false) -> void:
 	_paper(true)
 	var entry: Dictionary = Evidence.FILES[id]
 	if entry.kind == "Diary":
-		var parts: PackedStringArray = entry.text.split("\n\n", true, 1)
-		_write(parts[0], 67, 44, RUST)
-		_write(parts[1], 181)
+		var parts: Array = LETTERS.data[id][TranslationServer.get_locale()]
+		_write(parts[0], 67, 39, RUST)
+		_write(parts[1], 160, 27)
 		return
-	_write(entry.title, 67, 44, RUST)
+	_write(entry.title, 58, 36, RUST)
 	if entry.kind == "Photograph":
 		_picture(entry.prop, Rect2(102, 157, 630, 390))
-		var caption: String = entry.text
+		var caption := tr(entry.text)
 		if id == "owner":
-			caption = "VALE  /  PUMP TEST  /  03:00\n" + caption
-		_write(caption, 589, 32)
+			caption = tr("VALE  /  PUMP TEST  /  03:00") + "\n" + caption
+		_write(caption, 589, 29)
 	else:
-		_write(entry.text, 139, 31)
-	if entry.has("audio"):
-		audio.stream = entry.audio
-		audio.play()
-		_link("Replay tape", 119, 729, 240, audio.play)
-		_link("Stop", 392, 729, 130, audio.stop)
+		_recording(id)
 	if id == "last" and at_bench:
 		_write("Front door key recovered", 777, 29, RUST)
 		_link("Pump controls", 119, 823, 420, _pump)
+
+
+func _stop_tape() -> void:
+	if playback:
+		playback.kill()
+	audio.stop()
+
+
+func _recording(id: String) -> void:
+	var transcript := _write("", 168, 29)
+	var lines := Voice.lines(id)
+	var cues := Voice.cues(id)
+	audio.stream = Voice.clip(id)
+	var play_from := func(start: int):
+		_stop_tape()
+		playback = create_tween().set_parallel()
+		for i in range(start, lines.size(), 4):
+			var page := "\n".join(lines.slice(i, i + 4))
+			playback.tween_callback(transcript.set_text.bind(page)).set_delay(cues[i] - cues[start])
+		audio.play(cues[start])
+	_link("Replay tape", 119, 708, 240, play_from.bind(0))
+	_link("Stop", 392, 708, 130, _stop_tape)
+	for page in ceili(lines.size() / 4.0):
+		_link(str(page + 1), 119 + page * 84, 630, 60, play_from.bind(page * 4))
+	play_from.call(0)
 
 
 func open_clock() -> void:
@@ -226,7 +258,8 @@ func open_clock() -> void:
 		var adjust := func(hours: int, minutes: int):
 			message.text = "Set the clock to the moment the relay failed. The pump started before dawn."
 			story.adjust(hours, minutes)
-			time.text = "%02d  :  %02d  AM" % [story.hour, story.minute]
+			time.text_direction = Control.TEXT_DIRECTION_LTR
+			time.text = tr("%02d  :  %02d  AM") % [story.hour, story.minute]
 			dial.queue_redraw()
 		adjust.call(0, 0)
 		_button("Hour  −", 455, 219, 100, adjust.bind(-1, 0))
@@ -247,7 +280,10 @@ func _pump() -> void:
 	_begin()
 	_label("IV    /    THE LAST FLUSH", Vector2(80, 54), 720, 23, RED, true)
 	_label("The pump is still running.", Vector2(78, 115), 800, 58, PAPER, true)
-	_label("The key from the recorder opens the front door. I can still walk away.\n\nIf I break the pump, the water stays here. So do I.", Vector2(80, 224), 755, 23)
+	var thought := "The key opens the front door. I can still walk away.\n\nHe says breaking the pump will keep the water here. With me."
+	if "zero" in story.found:
+		thought = "He called it a transfer. If I break the pump, which one of us stays here?"
+	_label(thought, Vector2(80, 224), 755, 23)
 	_button("Return to the house", 80, 421, 336, close)
 	_button("Destroy the pump", 453, 421, 336, _finish.bind(false), true)
 
@@ -265,15 +301,12 @@ func _finish(escaped: bool) -> void:
 	ended = true
 	_begin()
 	$Shade.color = Color.BLACK
-	_label("FREEDOM" if escaped else "SACRIFICE", Vector2(80, 90), 750, 74, PAPER, true)
-	var text := "In the parked car’s window, my reflection is all teeth.\nOne by one, the houses down the street begin to flush.\n\nYou escaped. So did it."
-	if not escaped:
-		text = "The pipes fall silent. He kneels beside the broken pump.\nFor the first time, I hear my voice without the water.\n\n“Thank you.”"
-	_label(text, Vector2(80, 217), 775, 23)
-	audio.stream = preload("res://assets/audio/house/flush.ogg") if escaped else preload("res://assets/story/thanks.ogg")
-	audio.play()
-	_button("Restart", 80, 425, 255, _leave.bind(Transition.WORLD))
-	_button("Main menu", 355, 425, 255, _leave.bind(ProjectSettings.get_setting("application/run/main_scene")))
+	sheet.self_modulate.a = 0
+	var ending := preload("res://script/story/ending.gd").new()
+	sheet.add_child(ending)
+	await ending.play(audio, escaped, "zero" in story.found)
+	_button("Restart", 190, 425, 255, _leave.bind(Transition.WORLD))
+	_button("Main menu", 485, 425, 255, _leave.bind(ProjectSettings.get_setting("application/run/main_scene")))
 
 
 func _leave(path: String) -> void:

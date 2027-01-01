@@ -1,7 +1,8 @@
 extends CanvasLayer
 
-const CUES := [0.0, 2.05, 4.85, 7.45]
-const LINES := ["Please.", "Do not let me out.", "The thing in the mirror…", "It moves first."]
+const Voice := preload("res://script/story/voice.gd")
+var cues: Array
+var lines: Array
 var line := -1
 var hidden_layers: Array[CanvasLayer] = []
 @onready var receiver: AudioStreamPlayer = $"../Telephone".receiver
@@ -13,7 +14,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-func open(actor: CharacterBody3D, incoming := false) -> void:
+func open(actor: CharacterBody3D, id := "") -> void:
 	actor.key_text.hide()
 	for path in ["../Overlay", "../../Player/CanvasLayer", "../../Features/QuickSlots",
 			"../../Features/MobileHUD", "../../Awakening/Overlay", "../../Investigation/Notice"]:
@@ -23,7 +24,10 @@ func open(actor: CharacterBody3D, incoming := false) -> void:
 			layer.hide()
 	show()
 	get_tree().paused = true
-	if incoming:
+	if not id.is_empty():
+		receiver.stream = Voice.clip(id)
+		cues = Voice.cues(id)
+		lines = Voice.lines(id)
 		$Hint.text = "Tap to skip" if actor.touch_enabled else "Space   Skip line     ·     Esc   Hang up"
 		_play_line(0)
 		set_process(true)
@@ -34,14 +38,14 @@ func open(actor: CharacterBody3D, incoming := false) -> void:
 
 func _play_line(index: int) -> void:
 	line = index
-	receiver.play(CUES[line])
-	$Message.write(LINES[line])
+	receiver.play(cues[line])
+	$Message.write(lines[line])
 
 
 func _process(_delta: float) -> void:
-	if line + 1 < CUES.size() and receiver.get_playback_position() >= CUES[line + 1]:
+	if line + 1 < cues.size() and receiver.get_playback_position() >= cues[line + 1]:
 		line += 1
-		$Message.write(LINES[line])
+		$Message.write(lines[line])
 
 
 func _input(event: InputEvent) -> void:
@@ -54,7 +58,7 @@ func _input(event: InputEvent) -> void:
 	if line < 0 or event.is_action_pressed("menu"):
 		_close()
 	elif tap or event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		if line + 1 < LINES.size():
+		if line + 1 < lines.size():
 			_play_line(line + 1)
 		else:
 			_close()

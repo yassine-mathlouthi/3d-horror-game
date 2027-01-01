@@ -1,22 +1,9 @@
 extends Area3D
 
 const VOLNA := "res://assets/soviet_horror/Volna.glb"
-const TRANSMISSIONS := [
-	preload("res://assets/audio/house/nursery.ogg"),
-	preload("res://assets/audio/house/broadcast1.ogg"),
-	preload("res://assets/audio/house/broadcast2.ogg"),
-	preload("res://assets/audio/house/broadcast3.ogg"),
-]
-const CAPTIONS := [
-	[[0.0, "[ A baby cries through the static ]"]],
-	[[0.0, "If you hear a baby crying…"], [2.7, "Stay away from the drain."],
-		[5.4, "There are no children in this house."]],
-	[[0.0, "Dr. Vale, please pick up."], [4.0, "I can see you standing by the radio."],
-		[7.9, "Who’s that behind you?"]],
-	[[0.0, "This is an emergency broadcast."], [4.3, "Do not drink the water."],
-		[7.4, "Do not answer when it calls your name."]],
-]
+const Voice := preload("res://script/story/voice.gd")
 const WHISPERS := [preload("res://assets/audio/house/whisper1.ogg"), preload("res://assets/audio/house/whisper2.ogg")]
+@onready var story = $"../../Investigation"
 @onready var speaker: AudioStreamPlayer3D = $Speaker
 @onready var phone = $"../Telephone"
 @onready var subtitle = $"../Overlay/Subtitle"
@@ -47,6 +34,16 @@ func _ready() -> void:
 		dial.shaded = true
 		add_child(dial)
 	speaker.finished.connect(subtitle.hide)
+	Language.changed.connect(_language_changed)
+
+
+func _language_changed() -> void:
+	if speaker.playing:
+		var replay := captions != null
+		silence()
+		if replay:
+			station = maxi(station - 1, 0)
+			transmit()
 
 
 func interaction_prompt(_actor: CharacterBody3D) -> String:
@@ -60,17 +57,30 @@ func use_by_player(_actor: CharacterBody3D) -> void:
 		transmit()
 
 
+func available() -> int:
+	if story.solved:
+		return 4
+	return 3 if story.chapter >= 1 else 2
+
+
 func transmit(whisper := false) -> void:
 	if whisper:
+		captions = null
 		speaker.stream = WHISPERS.pick_random()
 		speaker.volume_db = -10.0
 	else:
-		speaker.stream = TRANSMISSIONS[station]
-		speaker.volume_db = -12.0 if station == 0 else -4.0
+		# The containment warning supersedes missed broadcasts once the bolt opens.
+		station = 4 if story.solved else mini(station + 1, available())
+		var id := "radio%d" % station
+		speaker.stream = Voice.clip(id)
+		speaker.volume_db = -4.0
 		captions = create_tween().set_parallel()
-		for cue in CAPTIONS[station]:
-			captions.tween_callback(subtitle.write.bind(cue[1])).set_delay(cue[0])
-		station = (station + 1) % TRANSMISSIONS.size()
+		var lines := Voice.lines(id)
+		var cues := Voice.cues(id)
+		if station == 1:
+			subtitle.write("[ A child sobs through the static ]")
+		for i in lines.size():
+			captions.tween_callback(subtitle.write.bind(lines[i])).set_delay(cues[i])
 	speaker.play()
 	cooldown = get_parent().clock + 36.0
 

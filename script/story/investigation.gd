@@ -1,8 +1,10 @@
 extends Node3D
 
+signal progressed
+
 const Evidence := preload("res://script/story/evidence.gd")
 const OFFICE := ["owner", "diary", "relay"]
-const CHAPTERS := ["I   /   Awakening", "II   /   The Forgotten", "III   /   03:17 AM", "IV   /   The Last Flush"]
+const CHAPTERS := ["I   /   Awakening", "II   /   The Forgotten Past", "III   /   03:17 AM", "IV   /   The Last Flush"]
 
 @onready var player = $"../Player"
 @onready var upstairs = $"../Doors/Door_Marco_P"
@@ -79,7 +81,7 @@ func announce() -> void:
 	if announcement:
 		announcement.kill()
 	var label: Label = $Notice/Chapter
-	label.text = title() + ("    ·    LOG" if player.touch_enabled else "    ·    [J] Journal")
+	label.text = tr(title()) + "    ·    " + tr("LOG" if player.touch_enabled else "[J] Journal")
 	label.show()
 	announcement = create_tween()
 	announcement.tween_property(label, "modulate:a", 1.0, 0.4).from(0.0)
@@ -93,7 +95,7 @@ func inspect(id: String) -> void:
 		return
 	if id in OFFICE and not upstairs.required_key.is_empty():
 		return
-	if id == "last" and chapter < 3:
+	if not available(id):
 		return
 	if id not in found:
 		found.append(id)
@@ -101,6 +103,8 @@ func inspect(id: String) -> void:
 		if id in ["home", "wash"]:
 			upstairs.blocked_prompt = ""
 			_advance(1)
+		if id == "diary":
+			$"../Haunting".schedule_call("call2")
 		if OFFICE.all(func(key): return key in found):
 			_advance(2)
 		if id == "last":
@@ -108,7 +112,19 @@ func inspect(id: String) -> void:
 			exit.required_key = "Front Door Key"
 			exit.exit_ready = true
 			Inventory.add_item("Front Door Key", preload("res://assets/Key/front.png"), preload("res://scenes/held_front_key.tscn"))
+		progressed.emit()
 	journal.read_entry(id, true)
+
+
+func available(id: String) -> bool:
+	match id:
+		"letter":
+			return chapter >= 2
+		"last":
+			return chapter >= 3
+		"zero":
+			return "last" in found
+	return id in Evidence.FILES
 
 
 func adjust(hours: int, minutes: int) -> void:
@@ -120,9 +136,10 @@ func adjust(hours: int, minutes: int) -> void:
 
 
 func submit() -> bool:
-	if chapter != 2 or hour != 3 or minute != 17:
+	if solved or chapter != 2 or hour != 3 or minute != 17:
 		return false
 	solved = true
+	$"../Haunting".schedule_call("call3")
 	cellar.blocked_prompt = ""
 	$Latch.play()
 	announce()

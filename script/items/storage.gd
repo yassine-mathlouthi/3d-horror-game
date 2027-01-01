@@ -13,6 +13,9 @@ var drawer_mesh: MeshInstance3D
 var moving := false
 var opened := false
 var looted := false
+var evidence_id := ""
+var hidden_item: Sprite3D
+@onready var story = $"../../Investigation"
 var front := Node3D.new()
 var cell: Node3D
 var sound := AudioStreamPlayer3D.new()
@@ -109,6 +112,37 @@ func _battery(parent: Node3D, center: Vector3) -> void:
 	_box(cell, Vector3(0.13, 0, 0), Vector3(0.015, 0.026, 0.026), brass)
 
 
+func _has_evidence() -> bool:
+	if not opened or evidence_id.is_empty() or evidence_id in story.found:
+		return false
+	return story.available(evidence_id)
+
+
+func conceal(id: String) -> void:
+	evidence_id = id
+	hidden_item = Sprite3D.new()
+	hidden_item.texture = preload("res://script/story/evidence.gd").FILES[id].prop
+	hidden_item.pixel_size = 0.24 / hidden_item.texture.get_width()
+	if kind == Kind.DRAWER:
+		front.add_child(hidden_item)
+		hidden_item.rotation.x = -PI / 2
+		hidden_item.position = Vector3(0.23, 0.02, -0.16)
+	else:
+		add_child(hidden_item)
+		hidden_item.position = Vector3(0, 1.74, 0.12)
+	hidden_item.hide()
+	story.progressed.connect(_refresh_item)
+
+
+func _refresh_item() -> void:
+	if hidden_item:
+		hidden_item.visible = _has_evidence()
+
+
+func _locked() -> bool:
+	return evidence_id == "zero" and looted and not opened and not story.available(evidence_id)
+
+
 func interaction_prompt(actor: CharacterBody3D) -> String:
 	if moving:
 		return ""
@@ -118,6 +152,10 @@ func interaction_prompt(actor: CharacterBody3D) -> String:
 		if actor.global_position.distance_squared_to(global_position) > 4.0:
 			return "Move closer to hide"
 		return "Hide in wardrobe" if actor.can_hide() else "Break line of sight first"
+	if _has_evidence():
+		return "Read folded letter" if evidence_id == "letter" else "Play hidden tape"
+	if _locked():
+		return "Lower compartment locked"
 	if opened and cell.visible:
 		return "Take battery"
 	return ("Close " if opened else "Open ") + ("drawer" if kind == Kind.DRAWER else "cupboard")
@@ -125,6 +163,11 @@ func interaction_prompt(actor: CharacterBody3D) -> String:
 
 func use_by_player(actor: CharacterBody3D) -> void:
 	if moving:
+		return
+	if _has_evidence():
+		story.inspect(evidence_id)
+		return
+	if _locked():
 		return
 	if kind == Kind.WARDROBE:
 		if to_local(actor.global_position).z >= 0.32 and actor.global_position.distance_squared_to(global_position) <= 4.0 and actor.can_hide():
@@ -139,6 +182,7 @@ func use_by_player(actor: CharacterBody3D) -> void:
 		return
 	moving = true
 	opened = not opened
+	_refresh_item()
 	if opened and not looted:
 		cell.show()
 	_play(CREAK if opened else LATCH)

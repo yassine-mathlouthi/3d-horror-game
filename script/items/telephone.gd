@@ -3,7 +3,7 @@ extends Area3D
 signal answered
 
 const BELL := preload("res://assets/audio/house/telephone.ogg")
-const MESSAGE := preload("res://assets/audio/house/receiver.ogg")
+var pending_call := ""
 const ROTARY := "res://assets/soviet_horror/Rotary.glb"
 var ringing := false
 var bell := AudioStreamPlayer3D.new()
@@ -38,7 +38,6 @@ func _ready() -> void:
 	bell.max_db = -8.0
 	bell.bus = &"Effects"
 	add_child(bell)
-	receiver.stream = MESSAGE
 	receiver.volume_db = -8
 	receiver.bus = &"Effects"
 	add_child(receiver)
@@ -101,9 +100,9 @@ func _part(at: Vector3, size: Vector3, material: Material) -> void:
 	add_child(part)
 
 
-func ring() -> void:
-	if ringing or receiver.playing:
-		return
+func ring(id: String) -> void:
+	silence()
+	pending_call = id
 	ringing = true
 	cycle = create_tween()
 	for i in 4:
@@ -117,17 +116,18 @@ func ring() -> void:
 func interaction_prompt(_actor: CharacterBody3D) -> String:
 	if receiver.playing:
 		return ""
-	return "Answer telephone" if ringing else "Try to call out"
+	return "Try to call out" if pending_call.is_empty() else "Answer telephone"
 
 
 func use_by_player(actor: CharacterBody3D) -> void:
-	if not ringing:
-		if not receiver.playing:
-			$"../CallDialog".open(actor)
+	if receiver.playing:
 		return
+	var id := pending_call
+	pending_call = ""
 	silence()
-	answered.emit()
-	$"../CallDialog".open(actor, true)
+	if not id.is_empty():
+		answered.emit()
+	$"../CallDialog".open(actor, id)
 
 
 func silence() -> void:
