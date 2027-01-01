@@ -25,6 +25,8 @@ func _ready() -> void:
 
 
 func malfunction(strength: float) -> void:
+	if sequence and sequence.is_valid():
+		return
 	last_outage = not last_outage and randf() < lerpf(0.18, 0.62, strength)
 	_fault(last_outage)
 
@@ -38,7 +40,7 @@ func _fault(outage: bool) -> void:
 	sequence.tween_callback(house.set_house_power.bind(0.08)).set_delay(0.24)
 	if outage:
 		sequence.tween_callback(_trip).set_delay(0.28)
-		sequence.tween_callback(_restore).set_delay(randf_range(8.0, 12.0))
+		sequence.tween_callback(_restore).set_delay(randf_range(25.0, 40.0))
 	else:
 		sequence.tween_callback(house.set_house_power.bind(1.0)).set_delay(0.28)
 
