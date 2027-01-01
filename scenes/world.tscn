@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/awakening.tscn" id="awakening"]
 [ext_resource type="Script" path="res://script/survival.gd" id="survival"]
 [ext_resource type="PackedScene" path="res://scenes/haunting.tscn" id="haunting"]
+[ext_resource type="PackedScene" path="res://scenes/investigation.tscn" id="investigation"]
 
 [ext_resource type="Texture2D" uid="uid://pr2go6uq60pl" path="res://assets/sky/mud_road_puresky_4k.exr" id="1_71j4m"]
 [ext_resource type="PackedScene" uid="uid://bxtj03lwijts6" path="res://scenes/player.tscn" id="5_71j4m"]
@@ -225,3 +226,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3416524, -4.986123, -9.469
 script = ExtResource("survival")
 
 [node name="Haunting" parent="." instance=ExtResource("haunting")]
+
+[node name="Investigation" parent="." instance=ExtResource("investigation")]

@@ -40,6 +40,7 @@ func _wake() -> void:
 	await wake.finished
 	eyes.hide()
 	player.controls_enabled = true
+	$"../Investigation".announce()
 	guide.remind(["move", "look", "use"], 12.0)
 	_hint("Take the flashlight by the mirror.", false)
 
@@ -64,7 +65,7 @@ func _take_flashlight() -> void:
 	door.blocked_prompt = ""
 	$Sconce.light_energy = 0.09
 	guide.remind(["light", "door", "use"], 9.0)
-	_hint("Find a way out of the house.")
+	_hint("Investigate the papers beside the hall phone.")
 	set_physics_process(true)
 
 
