@@ -7,6 +7,7 @@ extends Node3D
 @onready var doors := $"../Doors".get_children()
 @onready var keys := $"../Items".get_children()
 @onready var phone := $Telephone
+@onready var radio := $Radio
 @onready var mirror := $Mirror
 @onready var subtitle: Label = $Overlay/Subtitle
 
@@ -38,6 +39,7 @@ func _ready() -> void:
 
 
 func begin() -> void:
+	radio.cooldown = 5.0
 	next_sound = randf_range(10, 18)
 	next_fault = randf_range(19, 32)
 	set_physics_process(true)
@@ -46,6 +48,7 @@ func begin() -> void:
 func _stop() -> void:
 	set_physics_process(false)
 	phone.silence()
+	radio.silence()
 	if captions:
 		captions.kill()
 	subtitle.hide()
@@ -107,6 +110,7 @@ func _physics_process(delta: float) -> void:
 		return
 	# The call is a finite story beat, not a repeating ambient loop.
 	if clock >= next_ring:
+		radio.silence()
 		phone.ring()
 		calls += 1
 		if calls == 1:
@@ -116,7 +120,7 @@ func _physics_process(delta: float) -> void:
 		next_ring = clock + randf_range(65, 95) if calls < 3 else INF
 		quiet_until = clock + 17.0
 		return
-	if next_ring - clock < 4.0:
+	if next_ring - clock < 4.0 or radio.speaker.playing:
 		return
 	var strength := minf(1.0, discoveries.size() / 5.0)
 	var pace := lerpf(1.0, 0.56, strength)
@@ -128,15 +132,17 @@ func _physics_process(delta: float) -> void:
 	elif clock >= next_close and clock < close_until and _close_door():
 		close_until = 0.0
 		next_close = clock + 28.0
+	elif clock >= radio.cooldown and player.global_position.distance_to(radio.global_position) < 6.0:
+		radio.transmit()
 	elif clock >= next_whisper and dark_since >= 0 and clock - dark_since > 3.0:
-		$"../HouseAmbience".play_event(true)
+		radio.transmit(true)
 		next_whisper = clock + randf_range(38, 62) * pace
 	elif clock >= next_fault:
 		$"../HousePower".malfunction(strength)
 		next_fault = clock + randf_range(40, 65) * pace
 		quiet_until = clock + 10.0
 	elif clock >= next_sound:
-		$"../HouseAmbience".play_event(false)
+		$"../HouseAmbience".play_event()
 		next_sound = clock + randf_range(24, 43) * pace
 	else:
 		return
