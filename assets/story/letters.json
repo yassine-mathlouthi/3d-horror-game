@@ -1,0 +1,14 @@
+{
+  "home": {
+    "en": ["8 October — M.", "Adrian heard Emily’s voice again last night. It’s been three years since we buried her.\nHe says the water remembers. I think it’s learning.\nHe put a second lock on the basement door. It won’t open until the hall clock shows the moment the pump failed.\nThe test records are upstairs. Both keys are downstairs. He keeps moving them.\nI’m beginning to fear what he’s become."],
+    "ar": ["8 أكتوبر — M.", "سمع أدريان صوت إيميلي مجدداً ليلة أمس. لقد مرت ثلاث سنوات منذ دفناها.\nيقول إن الماء يتذكر. أعتقد أنه يتعلم.\nوضع قفلاً ثانياً على باب القبو. لن ينفتح حتى تشير ساعة الممر إلى لحظة تعطل المضخة.\nسجلات التجربة في الطابق العلوي، والمفتاحان في الطابق السفلي. إنه يغير مكانهما باستمرار.\nبدأت أخاف مما أصبح عليه."]
+  },
+  "diary": {
+    "en": ["9 October — A. Vale", "Margaret thinks I’ve lost my mind.\nBut it knows Emily’s favourite song. It remembers things I never told anyone.\nTonight I asked the water to say my name.\nIt answered in my voice.\nIt even took a breath before it spoke.\nIf I forget again, take the hour on the photograph and add the minutes from tape nine. Set the hall clock.\nI have to remember who I am."],
+    "ar": ["9 أكتوبر — A. Vale", "تعتقد مارغريت أنني فقدت عقلي.\nلكنه يعرف أغنية إيميلي المفضلة. يتذكر أشياء لم أخبر بها أحداً.\nطلبت من الماء الليلة أن ينطق اسمي.\nأجابني بصوتي.\nحتى إنه أخذ نفساً قبل أن يتكلم.\nإذا نسيت مجدداً، خذ الساعة الموجودة على الصورة وأضف إليها الدقائق المذكورة في التسجيل التاسع. اضبط ساعة الممر.\nيجب أن أتذكر من أكون."]
+  },
+  "letter": {
+    "en": ["Dear Adrian,", "Emily is dead. You have to accept that.\nThe thing in the well has her voice, your memories, and now your face too.\nYesterday it asked me to open the front door.\nToday you asked me the same thing.\nI no longer know which of you is my husband.\n— Margaret"],
+    "ar": ["عزيزي أدريان،", "إيميلي ماتت. عليك أن تتقبل ذلك.\nالشيء الموجود داخل البئر يمتلك صوتها وذكرياتك، والآن وجهك أيضاً.\nبالأمس، طلب مني فتح الباب الرئيسي.\nواليوم، طلبت مني أنت الشيء نفسه.\nلم أعد أعرف أيكما زوجي.\n— مارغريت"]
+  }
+}

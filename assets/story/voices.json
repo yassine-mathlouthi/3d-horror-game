@@ -1,0 +1,59 @@
+{
+  "call1": {
+    "en": ["Hello?", "Adrian? Is that you?", "Please, look at your reflection in the mirror.", "Does it move when you move?", "Oh God… not again!"],
+    "ar": ["ألو؟", "أدريان؟ هل هذا أنت؟", "أرجوك، انظر إلى انعكاسك في المرآة.", "هل يتحرك عندما تتحرك؟", "يا إلهي… ليس مجدداً!"]
+  },
+  "call2": {
+    "en": ["Adrian never held the phone in his left hand.", "You don’t remember that, do you?", "Tell me something only Adrian would know.", "Please…"],
+    "ar": ["أدريان لم يكن يمسك الهاتف بيده اليسرى أبداً.", "أنت لا تتذكر ذلك، أليس كذلك؟", "أخبرني بشيء لا يعرفه سوى أدريان.", "أرجوك…"]
+  },
+  "call3": {
+    "en": ["What have you done?", "That door was locked for a reason!", "Listen to me carefully.", "The thing chasing you…", "It’s not trying to escape.", "You are."],
+    "ar": ["ماذا فعلت؟", "كان ذلك الباب مغلقاً لسبب!", "استمع إليّ جيداً.", "الشيء الذي يطاردك…", "إنه لا يحاول الهروب.", "أنت من يحاول ذلك."]
+  },
+  "radio1": {
+    "en": ["Daddy… I’m cold."],
+    "ar": ["أبي… أشعر بالبرد."]
+  },
+  "radio2": {
+    "en": ["If you hear a child crying in the pipes, do not answer.", "It is not a child.", "I repeat… it is not a child."],
+    "ar": ["إذا سمعت طفلاً يبكي داخل الأنابيب، فلا تجبه.", "إنه ليس طفلاً.", "أكرر… إنه ليس طفلاً."]
+  },
+  "radio3": {
+    "en": ["Dr. Adrian, we’re watching the house.", "There are two people who look like you.", "One is standing by the radio.", "The other is going down the stairs.", "Which one are we talking to right now?"],
+    "ar": ["دكتور أدريان، نحن نراقب المنزل.", "هناك شخصان يشبهانك.", "أحدهما يقف بجانب الراديو.", "والآخر ينزل الدرج.", "مع أي واحد منكما نتحدث الآن؟"]
+  },
+  "radio4": {
+    "en": ["Containment failure confirmed.", "Residents are advised not to use running water.", "Do not respond to familiar voices coming from drains.", "Do not trust anyone leaving the Vale residence."],
+    "ar": ["تم تأكيد فشل عملية الاحتواء.", "يُرجى من السكان عدم استخدام المياه الجارية.", "لا تستجيبوا للأصوات المألوفة القادمة من المصارف.", "لا تثقوا بأي شخص يغادر منزل عائلة فيل."]
+  },
+  "relay": {
+    "en": ["Experiment nine. The entity responds to acoustic stimuli.", "The machine ran for seventeen minutes past the hour.", "Emily?", "No… that’s my voice!", "Margaret, turn it off!", "Why is it standing like me?", "Margaret!"],
+    "ar": ["التجربة التاسعة. الكيان يستجيب للمؤثرات الصوتية.", "استمر الجهاز في العمل لمدة سبع عشرة دقيقة بعد بداية الساعة.", "إيميلي؟", "لا… هذا صوتي!", "مارغريت، أطفئي الجهاز!", "لماذا يقف مثلي؟", "مارغريت!"]
+  },
+  "last": {
+    "en": ["My name is Adrian Vale.", "Three years ago, my daughter drowned.", "Then I heard her crying beneath this house.", "I thought I could bring her back.", "But the water wasn’t remembering Emily.", "It was learning me.", "My voice… my memories… my face.", "If you’re listening to this tape, holding my flashlight, thinking these memories belong to you…", "They’re not yours.", "You’ve seen what’s left of me wandering the house.", "You were running from me.", "And I was chasing you.", "Not because I wanted to kill you.", "Because I couldn’t let you out.", "Please… destroy the pump.", "Don’t let another father hear his daughter crying in the pipes."],
+    "ar": ["اسمي أدريان فيل.", "قبل ثلاث سنوات، ماتت ابنتي غرقاً.", "ثم سمعتها تبكي تحت هذا المنزل.", "اعتقدت أنني أستطيع إعادتها.", "لكن الماء لم يكن يتذكر إيميلي.", "كان يتعلمني أنا.", "صوتي… ذكرياتي… وجهي.", "إذا كنت تستمع إلى هذا التسجيل وتحمل مصباحي وتعتقد أن هذه الذكريات تخصك…", "فهي ليست ذكرياتك.", "لقد رأيت ما تبقى مني يتجول داخل المنزل.", "كنت تهرب مني.", "وكنت أطاردك.", "ليس لأنني أريد قتلك.", "بل لأنني لا أستطيع السماح لك بالخروج.", "أرجوك… دمّر المضخة.", "لا تجعل أباً آخر يسمع ابنته تبكي داخل الأنابيب."]
+  },
+  "zero": {
+    "en": ["Entity twelve is awake.", "Memory reconstruction successful.", "Once again, it believes it’s human.", "And once again, it will try to escape.", "Destroying the pump does not eliminate the entity.", "It initiates the transfer.", "Perhaps this time… someone will finally take my place."],
+    "ar": ["استيقظ الكيان رقم اثني عشر.", "تمت إعادة بناء الذاكرة بنجاح.", "مرة أخرى، يعتقد أنه إنسان.", "ومرة أخرى، سيحاول الهروب.", "تدمير المضخة لا يقضي على الكيان.", "بل يبدأ عملية الانتقال.", "ربما هذه المرة… سيأخذ أحدهم مكاني أخيراً."]
+  },
+  "freedom": {
+    "en": ["I remember everything now.", "Every voice… every face.", "Somewhere down the street, a child turns on a tap.", "I’m not alone anymore."],
+    "ar": ["أتذكر كل شيء الآن.", "كل صوت… كل وجه.", "وفي مكان ما في الشارع، يفتح طفل صنبور الماء.", "لم أعد وحيداً."]
+  },
+  "sacrifice": {
+    "en": ["Emily… forgive me.", "And you…", "Thank you."],
+    "ar": ["إيميلي… سامحيني.", "وأنت…", "شكراً لك."]
+  },
+  "replacement": {
+    "en": ["Twelve attempts…", "Finally.", "Someone to take my place."],
+    "ar": ["اثنتا عشرة محاولة…", "أخيراً.", "شخص يأخذ مكاني."]
+  },
+  "call4": {
+    "en": ["Adrian? Is it really you this time?"],
+    "ar": ["أدريان؟ هل هذا أنت حقاً هذه المرة؟"]
+  },
+  "plea": {"en": ["Please…"], "ar": ["أرجوك…"]}
+}
