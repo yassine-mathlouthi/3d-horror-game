@@ -21,7 +21,8 @@ func _ready() -> void:
 	var settings := ConfigFile.new()
 	settings.load(FILE)
 	var default_locale := "ar" if OS.get_locale_language() == "ar" else "en"
-	TranslationServer.set_locale(settings.get_value("game", "locale", default_locale))
+	var saved: String = settings.get_value("game", "locale", default_locale)
+	TranslationServer.set_locale(saved if saved in ["en", "ar"] else default_locale)
 
 
 func toggle() -> void:
