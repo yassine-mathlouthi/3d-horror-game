@@ -6,13 +6,18 @@ const PAPER := Menu.PAPER
 const MUTED := Color("b8b4a9")
 const RED := Color("ef6754")
 const PAGE := Vector2(930, 540)
+const NOTE := Vector2(800, 1000)
+const STOCK := preload("res://assets/story/notebook.webp")
+const PEN := preload("res://assets/story/Kalam-Regular.ttf")
+const INK := Color("242128")
+const RUST := Color("79291f")
 
 @onready var story = get_parent()
 @onready var player = $"../../Player"
 @onready var sheet: Control = $Shade/Sheet
 @onready var audio: AudioStreamPlayer = $Audio
 var previous_mouse_mode: Input.MouseMode
-var selected := ""
+var reading := false
 var ended := false
 var at_bench := false
 
@@ -25,9 +30,13 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var extent: Vector2 = $Shade.size
-	var zoom := minf(extent.x / PAGE.x, extent.y / PAGE.y) * 0.96
+	var page := NOTE if reading else PAGE
+	var zoom := minf(extent.x / page.x, extent.y / page.y) * 0.96
+	sheet.size = page
+	sheet.pivot_offset = page / 2
 	sheet.scale = Vector2.ONE * zoom
-	sheet.position = (extent - PAGE * zoom) / 2
+	sheet.position = (extent - page) / 2
+	sheet.rotation_degrees = -1.1 if reading else 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -52,13 +61,17 @@ func close() -> void:
 	Input.mouse_mode = previous_mouse_mode
 
 
-func _begin() -> void:
+func _begin(on_paper := false) -> void:
 	if not visible:
 		previous_mouse_mode = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().paused = true
 		show()
 	audio.stop()
+	reading = on_paper
+	sheet.self_modulate.a = 0.0 if reading else 1.0
+	$Shade.color.a = 0.65 if reading else 0.88
+	_layout()
 	for node in sheet.get_children():
 		sheet.remove_child(node)
 		node.queue_free()
@@ -110,28 +123,40 @@ func _picture(image: Texture2D, bounds: Rect2) -> TextureRect:
 	return picture
 
 
-func _index() -> void:
-	_begin()
-	_label("INVESTIGATION   /   %02d OF %02d" % [story.found.size(), Evidence.FILES.size()], Vector2(26, 18), 260, 18, RED, true)
-	_button("Current objective", 26, 57, 240, open_log, selected.is_empty())
-	var y := 110
-	for id in story.found:
-		_button(Evidence.FILES[id].title, 26, y, 240, read_entry.bind(id), selected == id)
-		y += 46
-	if at_bench:
-		_button("Pump controls", 26, 396, 240, _pump, true)
-	_button("Close" if player.touch_enabled else "Close   /   J   ·   Esc", 26, 474, 240, close)
+func _write(text: String, y: float, size := 34, tint := INK) -> Label:
+	var line := _label(text, Vector2(119, y), 613, size, tint)
+	line.add_theme_font_override("font", PEN)
+	line.add_theme_constant_override("line_spacing", 45 - roundi(PEN.get_height(size)))
+	return line
+
+
+func _link(text: String, x: float, y: float, width: float, action: Callable, footer := false) -> void:
+	var link := _button(text, x, y, width, action)
+	link.flat = true
+	link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	link.add_theme_font_override("font", PEN)
+	link.add_theme_font_size_override("font_size", 32)
+	link.add_theme_color_override("font_color", PAPER if footer else INK)
+	link.add_theme_color_override("font_hover_color", RED if footer else RUST)
+	link.add_theme_color_override("font_pressed_color", RED if footer else RUST)
+	for state in ["normal", "hover", "pressed"]:
+		link.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+
+
+func _paper(entry: bool) -> void:
+	_begin(true)
+	_picture(STOCK, Rect2(0, 0, 800, 940))
+	if entry:
+		_link("‹  Journal", 75, 936, 260, open_log, true)
+	_link("Close" if player.touch_enabled else "Close   [Esc]", 540, 936, 220, close, true)
 
 
 func open_log() -> void:
 	if not visible:
 		at_bench = false
-	selected = ""
-	_index()
-	_label("CASE NOTES     /     VALE HOUSE", Vector2(309, 36), 560, 16, MUTED)
-	_label(story.title(), Vector2(308, 74), 600, 54, PAPER, true)
-	_label(story.objective(), Vector2(310, 161), 560, 23)
-	_label("FIELD NOTES", Vector2(310, 310), 570, 23, RED, true)
+	_paper(false)
+	_write(story.title(), 67, 44, RUST)
+	_write(story.objective(), 136)
 	var note := "The keys move between tables. Search the hall, bedroom, dining room and both ends of the ground floor."
 	if story.solved:
 		note = "03:17 AM. The second bolt slid back. I heard it through the pipes."
@@ -139,32 +164,42 @@ func open_log() -> void:
 		note = "The pump test began on the hour. The photograph and tape nine give the time of failure."
 	if story.found.has("last"):
 		note = "The body in the hall is mine. It has been trying to keep me here. The front door key was taped to the recorder."
-	_label(note, Vector2(310, 350), 550, 19, MUTED)
+	_write(note, 321, 30)
+	_write("Evidence   %d / %d" % [story.found.size(), Evidence.FILES.size()], 493, 38, RUST)
+	for i in story.found.size():
+		var id: String = story.found[i]
+		_link("%02d.   %s" % [i + 1, Evidence.FILES[id].title], 119, 545 + i * 45, 610, read_entry.bind(id))
+	if at_bench:
+		_link("Pump controls", 119, 823, 420, _pump)
 
 
 func read_entry(id: String, from_world := false) -> void:
 	if from_world:
 		at_bench = id == "last"
-	selected = id
-	_index()
+	_paper(true)
 	var entry: Dictionary = Evidence.FILES[id]
-	_label(entry.kind.to_upper(), Vector2(310, 24), 550, 16, RED)
-	_label(entry.title, Vector2(308, 50), 590, 44, PAPER, true)
+	if entry.kind == "Diary":
+		var parts: PackedStringArray = entry.text.split("\n\n", true, 1)
+		_write(parts[0], 67, 44, RUST)
+		_write(parts[1], 181)
+		return
+	_write(entry.title, 67, 44, RUST)
 	if entry.kind == "Photograph":
-		_picture(entry.prop, Rect2(310, 110, 580, 302))
+		_picture(entry.prop, Rect2(102, 157, 630, 390))
 		var caption: String = entry.text
 		if id == "owner":
 			caption = "VALE  /  PUMP TEST  /  03:00\n" + caption
-		_label(caption, Vector2(310, 425), 562, 18, MUTED)
+		_write(caption, 589, 32)
 	else:
-		_label(entry.text, Vector2(310, 120), 560, 20)
+		_write(entry.text, 139, 31)
 	if entry.has("audio"):
 		audio.stream = entry.audio
 		audio.play()
-		_button("Replay tape", 310, 465, 170, audio.play)
-		_button("Stop", 490, 465, 98, audio.stop)
+		_link("Replay tape", 119, 729, 240, audio.play)
+		_link("Stop", 392, 729, 130, audio.stop)
 	if id == "last" and at_bench:
-		_label("Front door key recovered", Vector2(610, 472), 290, 21, RED, true)
+		_write("Front door key recovered", 777, 29, RUST)
+		_link("Pump controls", 119, 823, 420, _pump)
 
 
 func open_clock() -> void:
