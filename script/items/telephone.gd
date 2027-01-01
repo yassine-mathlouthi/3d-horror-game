@@ -123,11 +123,11 @@ func interaction_prompt(_actor: CharacterBody3D) -> String:
 func use_by_player(actor: CharacterBody3D) -> void:
 	if not ringing:
 		if not receiver.playing:
-			$"../DeadLine".open(actor)
+			$"../CallDialog".open(actor)
 		return
 	silence()
-	receiver.play()
 	answered.emit()
+	$"../CallDialog".open(actor, true)
 
 
 func silence() -> void:

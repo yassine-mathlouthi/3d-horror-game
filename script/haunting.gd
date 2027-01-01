@@ -9,7 +9,7 @@ extends Node3D
 @onready var phone := $Telephone
 @onready var radio := $Radio
 @onready var mirror := $Mirror
-@onready var subtitle: Label = $Overlay/Subtitle
+@onready var subtitle = $Overlay/Subtitle
 
 var discoveries := {}
 var clock := 0.0
@@ -81,16 +81,7 @@ func _answer() -> void:
 	quiet_until = clock + 12.0
 	if captions:
 		captions.kill()
-	captions = create_tween()
-	captions.tween_callback(_line.bind("“Please. Do not let me out.”"))
-	captions.tween_callback(_line.bind("“The thing in the mirror…”")).set_delay(4.6)
-	captions.tween_callback(_line.bind("“It moves first.”")).set_delay(2.9)
-	captions.tween_callback(subtitle.hide).set_delay(2.9)
-
-
-func _line(text: String) -> void:
-	subtitle.text = text
-	subtitle.show()
+	subtitle.hide()
 
 
 func _physics_process(delta: float) -> void:
@@ -115,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		phone.ring()
 		if first_ring:
 			first_ring = false
-			_line("[ A telephone rings in the downstairs hall ]")
+			subtitle.write("[ A telephone rings in the downstairs hall ]")
 			captions = create_tween()
 			captions.tween_callback(subtitle.hide).set_delay(3.8)
 		next_ring = clock + randf_range(65, 95)
