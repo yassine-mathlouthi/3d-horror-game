@@ -23,7 +23,7 @@ var next_watch := 0.0
 var next_reflection := 0.0
 var next_close := 0.0
 var close_until := 0.0
-var calls := 0
+var first_ring := true
 var dark_since := -1.0
 var captions: Tween
 
@@ -39,6 +39,7 @@ func _ready() -> void:
 
 
 func begin() -> void:
+	next_ring = minf(next_ring, clock + randf_range(35, 60))
 	radio.cooldown = 5.0
 	next_sound = randf_range(10, 18)
 	next_fault = randf_range(19, 32)
@@ -57,8 +58,8 @@ func _stop() -> void:
 func _check_keys() -> void:
 	for key in keys:
 		if Inventory.has_item(key.key_name) and not discoveries.has(key.key_name):
-			if next_ring == INF and calls == 0:
-				next_ring = clock + randf_range(1.1, 2.6)
+			if first_ring:
+				next_ring = minf(next_ring, clock + randf_range(1.1, 2.6))
 			_discover(key.key_name)
 
 
@@ -74,8 +75,9 @@ func _discover(id: StringName) -> void:
 
 
 func _answer() -> void:
-	_discover(&"call")
-	next_ring = INF
+	if not discoveries.has(&"call"):
+		_discover(&"call")
+	next_ring = clock + randf_range(90, 150)
 	quiet_until = clock + 12.0
 	if captions:
 		captions.kill()
@@ -108,16 +110,15 @@ func _physics_process(delta: float) -> void:
 		dark_since = clock
 	if clock < quiet_until or phone.ringing or phone.receiver.playing:
 		return
-	# The call is a finite story beat, not a repeating ambient loop.
 	if clock >= next_ring:
 		radio.silence()
 		phone.ring()
-		calls += 1
-		if calls == 1:
+		if first_ring:
+			first_ring = false
 			_line("[ A telephone rings in the downstairs hall ]")
 			captions = create_tween()
 			captions.tween_callback(subtitle.hide).set_delay(3.8)
-		next_ring = clock + randf_range(65, 95) if calls < 3 else INF
+		next_ring = clock + randf_range(65, 95)
 		quiet_until = clock + 17.0
 		return
 	if next_ring - clock < 4.0 or radio.speaker.playing:

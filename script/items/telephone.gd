@@ -6,7 +6,6 @@ const BELL := preload("res://assets/audio/house/telephone.ogg")
 const MESSAGE := preload("res://assets/audio/house/receiver.ogg")
 const ROTARY := "res://assets/soviet_horror/Rotary.glb"
 var ringing := false
-var heard := false
 var bell := AudioStreamPlayer3D.new()
 var receiver := AudioStreamPlayer.new()
 var indicator := StandardMaterial3D.new()
@@ -103,7 +102,7 @@ func _part(at: Vector3, size: Vector3, material: Material) -> void:
 
 
 func ring() -> void:
-	if heard or ringing:
+	if ringing or receiver.playing:
 		return
 	ringing = true
 	cycle = create_tween()
@@ -118,7 +117,7 @@ func ring() -> void:
 func interaction_prompt(_actor: CharacterBody3D) -> String:
 	if receiver.playing:
 		return ""
-	return "Answer telephone" if ringing else "Make a call"
+	return "Answer telephone" if ringing else "Try to call out"
 
 
 func use_by_player(actor: CharacterBody3D) -> void:
@@ -127,7 +126,6 @@ func use_by_player(actor: CharacterBody3D) -> void:
 			$"../DeadLine".open(actor)
 		return
 	silence()
-	heard = true
 	receiver.play()
 	answered.emit()
 
