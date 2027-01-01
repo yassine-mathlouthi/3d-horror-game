@@ -59,6 +59,10 @@ func _check_keys() -> void:
 			_discover(key.key_name)
 
 
+func discover_evidence(id: String) -> void:
+	_discover(StringName("evidence_" + id))
+
+
 func _discover(id: StringName) -> void:
 	discoveries[id] = true
 	close_until = clock + 44.0
@@ -141,6 +145,9 @@ func _physics_process(delta: float) -> void:
 
 func _near_discovery() -> bool:
 	var at: Vector3 = player.global_position
+	for clue in get_tree().get_nodes_in_group(&"evidence"):
+		if not discoveries.has("evidence_" + clue.id) and at.distance_to(clue.global_position) < 3.0:
+			return true
 	for key in keys:
 		if not discoveries.has(key.key_name) and at.distance_to(key.global_position) < 4.5:
 			return true
