@@ -1,6 +1,8 @@
 extends AnimatableBody3D
 
 signal unlocked
+signal exit_requested
+var exit_ready := false
 
 const CREAK := preload("res://assets/audio/doors/creak.ogg")
 const LATCH := preload("res://assets/audio/doors/latch.ogg")
@@ -24,6 +26,14 @@ func _ready() -> void:
 
 
 func use_by_player(actor: CharacterBody3D) -> void:
+	if not blocked_prompt.is_empty():
+		return
+	if exit_ready:
+		if Inventory.is_equipped(required_key):
+			exit_requested.emit()
+		else:
+			_play(LATCH)
+		return
 	if not moving:
 		get_tree().call_group(&"hunters", &"hear_noise", actor.global_position, 8.0)
 	if not required_key.is_empty():
@@ -47,7 +57,7 @@ func close_unseen(actor: CharacterBody3D) -> bool:
 
 
 func interact_from(actor: CharacterBody3D) -> void:
-	if moving or not required_key.is_empty() or not blocked_prompt.is_empty():
+	if moving or exit_ready or not required_key.is_empty() or not blocked_prompt.is_empty():
 		return
 	var target := _closed_yaw
 	if not is_open:
