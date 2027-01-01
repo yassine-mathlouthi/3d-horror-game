@@ -1,28 +1,13 @@
 [gd_scene load_steps=6 format=3 uid="uid://du3r3t22vlk2s"]
 
-[ext_resource type="ArrayMesh" uid="uid://dehkpncxajexu" path="res://assets/Key/21929_Key_v1.obj" id="1_px33k"]
 [ext_resource type="Script" uid="uid://3x5xp4gcelhq" path="res://script/items/key.gd" id="2_yk2u2"]
 [ext_resource type="AudioStream" path="res://assets/audio/key_drop.wav" id="3_drop"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brs3p"]
-albedo_color = Color(0.84, 0.58, 0.24, 1)
-emission_enabled = true
-emission = Color(0.8, 0.48, 0.12, 1)
-emission_energy_multiplier = 0.32
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_yk2u2"]
-size = Vector3(3.6, 1.8, 5.6)
+size = Vector3(0.18, 0.09, 0.28)
 
 [node name="Key" type="StaticBody3D" groups=["key_pickups"]]
-scale = Vector3(0.05, 0.05, 0.05)
 script = ExtResource("2_yk2u2")
-
-[node name="21929KeyV1" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-visibility_range_end = 10.0
-position = Vector3(0, 0, -2.26)
-material_override = SubResource("StandardMaterial3D_brs3p")
-mesh = ExtResource("1_px33k")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_yk2u2")

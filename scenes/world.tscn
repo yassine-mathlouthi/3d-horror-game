@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://script/survival.gd" id="survival"]
 [ext_resource type="PackedScene" path="res://scenes/haunting.tscn" id="haunting"]
 [ext_resource type="PackedScene" path="res://scenes/investigation.tscn" id="investigation"]
+[ext_resource type="PackedScene" path="res://scenes/held_basement_key.tscn" id="basement_key"]
+[ext_resource type="Texture2D" path="res://assets/Key/basement.png" id="basement_icon"]
 
 [ext_resource type="Texture2D" uid="uid://pr2go6uq60pl" path="res://assets/sky/mud_road_puresky_4k.exr" id="1_71j4m"]
 [ext_resource type="PackedScene" uid="uid://bxtj03lwijts6" path="res://scenes/player.tscn" id="5_71j4m"]
@@ -132,6 +134,8 @@ bus = &"Effects"
 [node name="Key_living_room" parent="Items" unique_id=716253562 instance=ExtResource("6_i7141")]
 position = Vector3(9.86, 2.74, -23.69)
 key_name = "Basement Key"
+icon = ExtResource("basement_icon")
+view = ExtResource("basement_key")
 
 [node name="Key_west_hall" parent="Items" instance=ExtResource("6_i7141")]
 position = Vector3(-2.77, 2.585, -27.52)
