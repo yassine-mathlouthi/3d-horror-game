@@ -234,7 +234,7 @@ func _physics_process(delta: float) -> void:
 		Inventory.throw_equipped(camera, self)
 	else:
 		_handle_interaction()
-		if hiding:
+		if hiding or get_tree().paused:
 			return
 
 	if Input.is_action_just_pressed("jump") and is_on_floor():
