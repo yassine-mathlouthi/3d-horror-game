@@ -8,15 +8,19 @@ const TRANSMISSIONS := [
 	preload("res://assets/audio/house/broadcast3.ogg"),
 ]
 const CAPTIONS := [
-	"[ A baby cries through the static ]",
-	"“If you hear a baby crying, stay away from the drain.\nThere are no children in this house.”",
-	"“Dr. Vale, please pick up. I can see you standing by the radio.\nWho’s that behind you?”",
-	"“This is an emergency broadcast. Do not drink the water.\nDo not answer when it calls your name.”",
+	[[0.0, "[ A baby cries through the static ]"]],
+	[[0.0, "If you hear a baby crying…"], [2.7, "Stay away from the drain."],
+		[5.4, "There are no children in this house."]],
+	[[0.0, "Dr. Vale, please pick up."], [4.0, "I can see you standing by the radio."],
+		[7.9, "Who’s that behind you?"]],
+	[[0.0, "This is an emergency broadcast."], [4.3, "Do not drink the water."],
+		[7.4, "Do not answer when it calls your name."]],
 ]
 const WHISPERS := [preload("res://assets/audio/house/whisper1.ogg"), preload("res://assets/audio/house/whisper2.ogg")]
 @onready var speaker: AudioStreamPlayer3D = $Speaker
 @onready var phone = $"../Telephone"
-@onready var subtitle: Label = $"../Overlay/Subtitle"
+@onready var subtitle = $"../Overlay/Subtitle"
+var captions: Tween
 var station := 0
 var cooldown := 0.0
 
@@ -63,14 +67,17 @@ func transmit(whisper := false) -> void:
 	else:
 		speaker.stream = TRANSMISSIONS[station]
 		speaker.volume_db = -12.0 if station == 0 else -4.0
-		subtitle.text = CAPTIONS[station]
-		subtitle.show()
+		captions = create_tween().set_parallel()
+		for cue in CAPTIONS[station]:
+			captions.tween_callback(subtitle.write.bind(cue[1])).set_delay(cue[0])
 		station = (station + 1) % TRANSMISSIONS.size()
 	speaker.play()
 	cooldown = get_parent().clock + 36.0
 
 
 func silence() -> void:
+	if captions:
+		captions.kill()
 	if speaker.playing:
 		speaker.stop()
 		subtitle.hide()
