@@ -32,6 +32,9 @@ const FALL_LIMIT := -6.0 # Below the basement.
 @onready var endurance := $CanvasLayer/Endurance
 @onready var flashlight_fill: OmniLight3D = $camera_mount/Camera3D/FlashlightFill
 @onready var flashlight: SpotLight3D = $camera_mount/Camera3D/Flashlight
+@onready var switch_sound: AudioStreamPlayer = $FlashlightSwitch
+const SWITCH_ON := preload("res://assets/audio/house/flash_on.ogg")
+const SWITCH_OFF := preload("res://assets/audio/house/flash_off.ogg")
 
 
 @onready var jumpscare_animation_player: AnimationPlayer = $JumpscareAnimationPlayer
@@ -241,8 +244,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		
 	if has_flashlight and charge > 0.0 and Input.is_action_just_pressed("flash"):
-		FLASH_BY_DEFAULT = !FLASH_BY_DEFAULT
-		_set_flashlight_visible(FLASH_BY_DEFAULT)
+		switch_flashlight(not FLASH_BY_DEFAULT)
 		
 	var input_dir := Input.get_vector("left", "right", "forward", "back")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
@@ -278,8 +280,7 @@ func enter_wardrobe(wardrobe: Node3D) -> void:
 	hiding = true
 	velocity = Vector3.ZERO
 	footsteps.audio.stop()
-	FLASH_BY_DEFAULT = false
-	_set_flashlight_visible(false)
+	switch_flashlight(false)
 	_equip(null)
 	# Leave the body at its safe entrance point without blocking the hunter.
 	_previous_layer = collision_layer
@@ -309,8 +310,7 @@ func _step_noise() -> void:
 func collect_cell() -> void:
 	if charge <= 0.0:
 		charge = CELL_CHARGE
-		FLASH_BY_DEFAULT = true
-		_set_flashlight_visible(true)
+		switch_flashlight(true)
 	else:
 		spare_cells += 1
 	battery_changed.emit()
@@ -472,6 +472,15 @@ func _hide_from_first_person_camera(node: Node) -> void:
 
 	for child in node.get_children():
 		_hide_from_first_person_camera(child)
+
+
+func switch_flashlight(enabled: bool) -> void:
+	if FLASH_BY_DEFAULT == enabled:
+		return
+	FLASH_BY_DEFAULT = enabled
+	_set_flashlight_visible(enabled)
+	switch_sound.stream = SWITCH_ON if enabled else SWITCH_OFF
+	switch_sound.play()
 
 
 func _set_flashlight_visible(visible: bool) -> void:

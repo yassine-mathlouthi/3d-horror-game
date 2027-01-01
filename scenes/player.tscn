@@ -4130,6 +4130,10 @@ text = "[E]  Interact"
 [node name="JumpscareAnimationPlayer" type="AnimationPlayer" parent="." unique_id=1008728833]
 libraries/ = SubResource("AnimationLibrary_qlg0r")
 
+[node name="FlashlightSwitch" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0
+bus = &"Effects"
+
 [node name="JumpscareAudio" type="AudioStreamPlayer" parent="." unique_id=147971498]
 bus = &"Effects"
 stream = ExtResource("2_g2els")
