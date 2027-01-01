@@ -52,9 +52,11 @@ var random := RandomNumberGenerator.new()
 @export var catch_distance := 1.35
 @export var catch_height_tolerance := 1.6
 
-@onready var imported_animation_player: AnimationPlayer = $AnimationPlayer
-@onready var animation_tree: AnimationTree = $AnimationTree
-@onready var jumpscare_animation_player: AnimationPlayer = $JumpscareAnimationPlayer
+const IDLE := &"MonsterPSX_Rig|Idle_Watchful"
+const WALK := &"MonsterPSX_Rig|Walk_Nervous"
+const RUN := &"MonsterPSX_Rig|Run_Frantic"
+const LUNGE := &"MonsterPSX_Rig|Attack_Lunge"
+@onready var motion: AnimationPlayer = $Wrapper/AnimationPlayer
 @onready var footsteps := preload("res://script/footsteps.gd").new(self, true)
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
@@ -67,6 +69,7 @@ var watch_remaining := 0.0
 
 
 func _ready() -> void:
+	motion.play(IDLE)
 	add_to_group(&"hunters")
 	random.randomize()
 
@@ -101,8 +104,7 @@ func try_watch(duration: float) -> bool:
 	watch_remaining = duration
 	footsteps.audio.stop()
 	_stop_horizontal_movement()
-	animation_tree.active = false
-	imported_animation_player.pause()
+	motion.play(IDLE, 0.18)
 	return true
 
 
@@ -117,7 +119,6 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			return
 		watch_remaining = 0.0
-		animation_tree.active = true
 
 	_update_player_detection(delta)
 
@@ -130,11 +131,22 @@ func _physics_process(delta: float) -> void:
 			_update_search(delta)
 
 	move_and_slide()
+	_update_motion()
 	for i in get_slide_collision_count():
 		var obstacle := get_slide_collision(i).get_collider()
 		if obstacle is Door and not obstacle.is_open:
 			obstacle.interact_from(self)
 	footsteps.advance(0.86, -10.0 if current_state == EnemyState.CHASE else -13.0)
+
+
+func _update_motion() -> void:
+	var travel := get_real_velocity()
+	var moving := Vector2(travel.x, travel.z).length_squared() > 0.04
+	var clip := IDLE
+	if moving:
+		clip = RUN if current_state == EnemyState.CHASE else WALK
+	if motion.current_animation != clip:
+		motion.play(clip, 0.16, 1.35 if clip == WALK else 1.0)
 
 
 func _try_catch_player() -> bool:
@@ -170,11 +182,6 @@ func _catch_player() -> void:
 	look_target.y = global_position.y
 	if global_position.distance_squared_to(look_target) > 0.0001:
 		look_at(look_target, Vector3.UP)
-		rotation_degrees.z = -11.0
-
-	# Stop the looping walk animation before the custom lunge.
-	animation_tree.active = false
-	imported_animation_player.stop()
 
 	# Prevent the two CharacterBody3D capsules from pushing each other.
 	collision_shape.set_deferred(&"disabled", true)
@@ -185,7 +192,7 @@ func _catch_player() -> void:
 	else:
 		push_error("The player does not implement start_jumpscare(enemy).")
 
-	jumpscare_animation_player.play(&"jumpscare_lunge")
+	motion.play(LUNGE, 0.08)
 	set_physics_process(false)
 
 
@@ -239,7 +246,7 @@ func _can_see_player() -> bool:
 
 
 func _has_clear_line_to_player(height: float = eye_height) -> bool:
-	var ray_start := global_position + Vector3.UP * height
+	var ray_start: Vector3 = $Wrapper.global_position + Vector3.UP * height
 	var ray_end := player.global_position + Vector3.UP * height
 	var query := PhysicsRayQueryParameters3D.create(
 		ray_start,
@@ -360,9 +367,6 @@ func _turn_toward_direction(direction: Vector3, delta: float) -> void:
 		else atan2(-direction.x, -direction.z)
 	)
 	rotation.y = lerp_angle(rotation.y, target_yaw, turn_speed * delta)
-
-	# Keep the model's existing sideways correction from this project.
-	rotation_degrees.z = -11.0
 
 
 func _stop_horizontal_movement() -> void:

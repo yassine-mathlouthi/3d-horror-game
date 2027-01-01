@@ -163,7 +163,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.090534, 2.0270157, 96.7820
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -93.71003, 0)
 
 [node name="enemy" parent="NavigationRegion3D" unique_id=1736707054 instance=ExtResource("7_7r4gi")]
-transform = Transform3D(0.16857642, 0.046978593, 0, -0.046978593, 0.16857642, 0, 0, 0, 0.175, 0.6763754, 10.18467, 0)
+position = Vector3(0.6763754, 10.18467, 0)
 floor_max_angle = 1.7453293
 player_path = NodePath("../../Player")
 
