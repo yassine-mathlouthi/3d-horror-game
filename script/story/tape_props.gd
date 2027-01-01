@@ -8,6 +8,7 @@ const TAPES := {
 	"last": preload("res://assets/story/lesed/vhs_tape_04.glb"),
 	"zero": preload("res://assets/story/lesed/cassette_tape.glb"),
 }
+static var surfaces: Dictionary[bool, ShaderMaterial] = {}
 
 
 static func tape(id: String, width: float) -> Node3D:
@@ -26,11 +27,13 @@ static func apply_materials(model: Node3D, screen: ShaderMaterial = null) -> voi
 			if source.resource_name.begins_with("screen"):
 				mesh.set_surface_override_material(index, screen)
 				continue
-			var material := ShaderMaterial.new()
-			material.shader = LIT
-			material.set_shader_parameter("albedo_texture", ATLAS)
-			material.set_shader_parameter("snap_resolution", Vector2(768, 432))
-			material.set_shader_parameter("affine_strength", 0.4)
-			var glow := 1.2 if source.resource_name.begins_with("atlas_glow") else 0.2
-			material.set_shader_parameter("emission_strength", glow)
-			mesh.set_surface_override_material(index, material)
+			var glow := source.resource_name.begins_with("atlas_glow")
+			if not surfaces.has(glow):
+				var material := ShaderMaterial.new()
+				material.shader = LIT
+				material.set_shader_parameter("albedo_texture", ATLAS)
+				material.set_shader_parameter("snap_resolution", Vector2(768, 432))
+				material.set_shader_parameter("affine_strength", 0.4)
+				material.set_shader_parameter("emission_strength", 1.2 if glow else 0.2)
+				surfaces[glow] = material
+			mesh.set_surface_override_material(index, surfaces[glow])

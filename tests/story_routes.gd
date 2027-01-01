@@ -21,6 +21,17 @@ func _ready() -> void:
 		for id in journal.Evidence.FILES:
 			journal.read_entry(id)
 			await get_tree().process_frame
+			if journal.Evidence.FILES[id].kind == "Recording":
+				var deck = journal.sheet.get_node("TapeDeck")
+				for page in deck.page_count():
+					deck.play_page(page)
+					await get_tree().process_frame
+					assert(deck.page == page)
+					assert(deck.transcript.get_rect().end.y <= deck.progress.position.y,
+						"%s %s page %d covers transport" % [locale, id, page])
+				journal.audio.stop()
+				await get_tree().process_frame
+				assert(deck.channel == deck.OFF)
 			for child in journal.sheet.get_children():
 				if child is Label and child.position.y < 200:
 					assert(child.get_rect().end.y < 925, id + " overflows the notebook")

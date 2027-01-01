@@ -9,6 +9,11 @@ seeks by line and the journal seeks by groups of four lines.
 The current voices are synthetic (Microsoft neural voices via edge-tts).
 The game plays local files offline.
 
+The playback deck uses **PSX shaders and Found Footage props by LESED**
+([lesed.itch.io](https://lesed.itch.io), [license](lesed/LICENSE.txt)).
+The models share a single external texture atlas. `tape_deck.gd` uses line
+indices from `REVEAL_LINE` to time CRT interference against each language’s cues.
+
 | Part | English | Arabic | Direction |
 | --- | --- | --- | --- |
 | Adrian | Guy | Shakir | Controlled during the test, panicked at the end; exhausted on `last`, detached on `zero`. |

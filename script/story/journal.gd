@@ -3,6 +3,7 @@ extends CanvasLayer
 const Evidence := preload("res://script/story/evidence.gd")
 const Voice := preload("res://script/story/voice.gd")
 const LETTERS := preload("res://assets/story/letters.json")
+const DECK := preload("res://scenes/tape_deck.tscn")
 const Menu := preload("res://script/menu_frame.gd")
 const PAPER := Menu.PAPER
 const MUTED := Color("b8b4a9")
@@ -22,7 +23,6 @@ var previous_mouse_mode: Input.MouseMode
 var reading := false
 var ended := false
 var at_bench := false
-var playback: Tween
 
 
 func _ready() -> void:
@@ -59,7 +59,7 @@ func _input(event: InputEvent) -> void:
 func close() -> void:
 	if ended or not visible:
 		return
-	_stop_tape()
+	audio.stop()
 	hide()
 	get_tree().paused = false
 	Input.mouse_mode = previous_mouse_mode
@@ -71,7 +71,7 @@ func _begin(on_paper := false) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().paused = true
 		show()
-	_stop_tape()
+	audio.stop()
 	reading = on_paper
 	sheet.self_modulate.a = 0.0 if reading else 1.0
 	$Shade.color.a = 0.65 if reading else 0.88
@@ -190,8 +190,11 @@ func open_log() -> void:
 func read_entry(id: String, from_world := false) -> void:
 	if from_world:
 		at_bench = id == "last"
-	_paper(true)
 	var entry: Dictionary = Evidence.FILES[id]
+	if entry.kind == "Recording":
+		_recording(id)
+		return
+	_paper(true)
 	if entry.kind == "Diary":
 		var parts: Array = LETTERS.data[id][TranslationServer.get_locale()]
 		_write(parts[0], 67, 39, RUST)
@@ -204,36 +207,41 @@ func read_entry(id: String, from_world := false) -> void:
 		if id == "owner":
 			caption = tr("VALE  /  PUMP TEST  /  03:00") + "\n" + caption
 		_write(caption, 589, 29)
-	else:
-		_recording(id)
-	if id == "last" and at_bench:
-		_write("Front door key recovered", 777, 29, RUST)
-		_link("Pump controls", 119, 823, 420, _pump)
-
-
-func _stop_tape() -> void:
-	if playback:
-		playback.kill()
-	audio.stop()
 
 
 func _recording(id: String) -> void:
-	var transcript := _write("", 168, 29)
-	var lines := Voice.lines(id)
-	var cues := Voice.cues(id)
+	_begin()
 	audio.stream = Voice.clip(id)
-	var play_from := func(start: int):
-		_stop_tape()
-		playback = create_tween().set_parallel()
-		for i in range(start, lines.size(), 4):
-			var page := "\n".join(lines.slice(i, i + 4))
-			playback.tween_callback(transcript.set_text.bind(page)).set_delay(cues[i] - cues[start])
-		audio.play(cues[start])
-	_link("Replay tape", 119, 708, 240, play_from.bind(0))
-	_link("Stop", 392, 708, 130, _stop_tape)
-	for page in ceili(lines.size() / 4.0):
-		_link(str(page + 1), 119 + page * 84, 630, 60, play_from.bind(page * 4))
-	play_from.call(0)
+	var deck = DECK.instantiate()
+	sheet.add_child(deck)
+	var counter := _label("", Vector2(425, 23), 461, 18, RED, true)
+	counter.text_direction = Control.TEXT_DIRECTION_LTR
+	_label(Evidence.FILES[id].title, Vector2(425, 56), 461, 38, PAPER, true)
+	var transcript := _label("", Vector2(425, 114), 465, 18)
+	transcript.add_theme_constant_override("line_spacing", 26 - roundi(transcript.get_theme_font("font").get_height(18)))
+	var progress := ProgressBar.new()
+	sheet.add_child(progress)
+	progress.position = Vector2(425, 338)
+	progress.show_percentage = false
+	progress.step = 0.01
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("414445")
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = RED
+	progress.add_theme_stylebox_override("background", track)
+	progress.add_theme_stylebox_override("fill", fill)
+	progress.size = Vector2(461, 4)
+	deck.setup(id, audio, counter, progress, transcript)
+	_button("Replay tape", 425, 365, 148, deck.play_page.bind(0), true)
+	_button("Stop", 581, 365, 87, audio.stop)
+	for page in deck.page_count():
+		deck.section_buttons.append(_button(str(page + 1), 691 + page * 50, 365, 45, deck.play_page.bind(page)))
+	_button("Journal", 43, 457, 156, open_log)
+	_button("Close" if player.touch_enabled else "Close   [Esc]", 210, 457, 156, close)
+	if id == "last" and at_bench:
+		_label("Front door key recovered", Vector2(425, 460), 265, 16, MUTED)
+		_button("Pump controls", 700, 457, 186, _pump, true)
+	deck.play_page(0)
 
 
 func open_clock() -> void:
