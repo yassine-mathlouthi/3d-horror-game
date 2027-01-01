@@ -9,3 +9,5 @@
 /3d-game-fps.pck
 /builds/*
 !/builds/.gdignore
+# Tri Hard Studio source assets are installed locally, not redistributed.
+/assets/psx_survival/
