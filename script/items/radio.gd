@@ -46,15 +46,13 @@ func _ready() -> void:
 
 
 func interaction_prompt(_actor: CharacterBody3D) -> String:
-	if phone.ringing or phone.receiver.playing:
+	if speaker.playing or phone.ringing or phone.receiver.playing:
 		return ""
-	return "Silence radio" if speaker.playing else "Tune radio"
+	return "Tune radio"
 
 
 func use_by_player(_actor: CharacterBody3D) -> void:
-	if speaker.playing:
-		silence()
-	elif not phone.ringing and not phone.receiver.playing:
+	if not speaker.playing and not phone.ringing and not phone.receiver.playing:
 		transmit()
 
 
