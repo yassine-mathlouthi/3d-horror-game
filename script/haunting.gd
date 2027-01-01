@@ -19,7 +19,7 @@ var next_sound := 0.0
 var next_fault := 0.0
 var next_whisper := 0.0
 var next_ring := INF
-var call_id := ""
+var calls: Array[String] = []
 var next_plea := 0.0
 var plea := AudioStreamPlayer3D.new()
 var next_watch := 0.0
@@ -54,11 +54,11 @@ func begin() -> void:
 
 
 func schedule_call(id: String) -> void:
-	call_id = id
+	calls.append(id)
+	if phone.ringing or calls.size() > 1:
+		return
 	next_ring = clock + 1.2
 	quiet_until = clock
-	phone.pending_call = ""
-	phone.silence()
 	radio.cooldown = clock + 15.0
 
 
@@ -94,6 +94,8 @@ func _answer() -> void:
 		_discover(&"call")
 	radio.silence()
 	quiet_until = clock + 12.0
+	if not calls.is_empty():
+		next_ring = quiet_until
 	if captions:
 		captions.kill()
 	subtitle.hide()
@@ -114,12 +116,12 @@ func _physics_process(delta: float) -> void:
 		dark_since = -1.0
 	elif dark_since < 0:
 		dark_since = clock
-	if clock < quiet_until or phone.ringing or phone.receiver.playing:
+	if clock < quiet_until or phone.receiver.playing:
 		return
 	if radio.speaker.playing:
 		return
 	if clock >= next_ring:
-		phone.ring(call_id)
+		phone.ring(calls.pop_front())
 		subtitle.write("[ A telephone rings in the downstairs hall ]")
 		captions = create_tween()
 		captions.tween_callback(subtitle.hide).set_delay(3.8)
@@ -144,9 +146,9 @@ func _physics_process(delta: float) -> void:
 	elif clock >= next_close and clock < close_until and _close_door():
 		close_until = 0.0
 		next_close = clock + 28.0
-	elif clock >= radio.cooldown and radio.station < radio.available() and player.global_position.distance_to(radio.global_position) < 6.0:
+	elif not phone.ringing and clock >= radio.cooldown and radio.station < radio.available() and player.global_position.distance_to(radio.global_position) < 6.0:
 		radio.transmit()
-	elif clock >= next_whisper and dark_since >= 0 and clock - dark_since > 3.0:
+	elif not phone.ringing and clock >= next_whisper and dark_since >= 0 and clock - dark_since > 3.0:
 		radio.transmit(true)
 		next_whisper = clock + randf_range(38, 62) * pace
 	elif clock >= next_fault:

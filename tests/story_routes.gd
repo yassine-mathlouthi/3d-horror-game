@@ -31,12 +31,16 @@ func _ready() -> void:
 		journal.close()
 	var director = world.get_node("Haunting")
 	director.begin()
-	assert(director.call_id == "call1")
+	assert(director.calls == ["call1"])
 	director.next_ring = 0.0
 	story.player.controls_enabled = true
 	director._physics_process(0.25)
 	assert(phone.ringing and phone.pending_call == "call1")
+	for i in 7:
+		phone.cycle.custom_step(4.5)
+	assert(phone.ringing and phone.cycle.is_running())
 	phone.use_by_player(story.player)
+	assert(not phone.ringing and not phone.bell.playing and not phone.indicator.emission_enabled)
 	await get_tree().process_frame
 	world.get_node("Haunting/CallDialog")._close()
 	await get_tree().physics_frame
@@ -87,7 +91,7 @@ func _ready() -> void:
 	station.use_by_player(story.player)
 	get_viewport().gui_get_focus_owner().pressed.emit()
 	assert(journal.audio.playing and "relay" in story.played)
-	assert(director.call_id == "call2")
+	assert(director.calls == ["call2"])
 	var scheduled: float = director.next_ring
 	story.inspect("diary")
 	assert(director.next_ring == scheduled)
@@ -99,7 +103,7 @@ func _ready() -> void:
 	story.adjust(0, 1)
 	var passed: bool = story.submit()
 	assert(passed and not story.submit())
-	assert(director.call_id == "call3" and radio.available() == 4)
+	assert(director.calls == ["call2", "call3"] and radio.available() == 4)
 	story._advance(3)
 	journal.close()
 	story.inspect("last")

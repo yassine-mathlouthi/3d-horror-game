@@ -104,13 +104,11 @@ func ring(id: String) -> void:
 	silence()
 	pending_call = id
 	ringing = true
-	cycle = create_tween()
-	for i in 4:
-		cycle.tween_callback(bell.play)
-		cycle.tween_property(indicator, "emission_enabled", true, 0.0)
-		cycle.tween_property(indicator, "emission_enabled", false, 0.0).set_delay(1.1)
-		cycle.tween_interval(randf_range(1.9, 3.2))
-	cycle.tween_callback(func(): ringing = false)
+	cycle = create_tween().set_loops()
+	cycle.tween_callback(bell.play)
+	cycle.tween_property(indicator, "emission_enabled", true, 0.0)
+	cycle.tween_property(indicator, "emission_enabled", false, 0.0).set_delay(1.1)
+	cycle.tween_interval(randf_range(1.9, 3.2))
 
 
 func interaction_prompt(_actor: CharacterBody3D) -> String:
